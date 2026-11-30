@@ -20,7 +20,10 @@ Define MeasureSet class.
 """
 
 import copy
+import warnings
 from typing import no_type_check
+
+from deprecation import deprecated
 
 __all__ = ["MeasureSet"]
 
@@ -95,6 +98,7 @@ DEF_VAR_EXCEL = {
         "Region_ID": "exp_reg",
         "peril_ID": "haz_type",
         "Impact RP cutoff": "impact_rp_cutoff",
+        "hazard high frequency cutoff": "impact_rp_cutoff",
         "assets zeroing": "assets_to_zero",
     },
 }
@@ -677,3 +681,62 @@ class MeasureSet(MutableMapping[str, Measure]):
         """Read a MeasureSet from a json file."""
         with open(path, "r", encoding="utf-8") as f:
             return cls.from_dict(json.load(f))
+
+    ##### Deprecated methods from legacy MeasureSet
+
+    @deprecated(
+        details="The use of `MeasureSet.get_measure` is deprecated. Use "
+        "direct indexation by name (`measure_set[name]`) or "
+        "`MeasureSet.select(names)` for multiple measures.\n"
+        "Also note `haz_type` is not longer an index for measure sets."
+    )
+    def get_measure(self, haz_type=None, name=None):
+        if haz_type is not None:
+            raise ValueError("Selection by `haz_type` is deprecated.")
+        if name is not None:
+            return self.select(name)
+
+    @deprecated(
+        details="The use of `MeasureSet.extend` is deprecated and has no effect. "
+        "Use `measure_set.update(meas_set)` instead."
+    )
+    def extend(self, meas_set):
+        pass
+
+    @deprecated(
+        details="The use of `MeasureSet.remove_measure` is deprecated "
+        "and has no effect. Use `del measure_set[name]` instead."
+    )
+    def remove_measure(self, haz_type=None, name=None):
+        pass
+
+    @deprecated(
+        details="The use of `MeasureSet.get_names` is deprecated. "
+        "Use the `measure_set.names` attribute instead."
+    )
+    def get_names(self, haz_type=None):
+        pass
+
+    @deprecated(
+        details="The use of `MeasureSet.check` is deprecated " "and has no effect."
+    )
+    def check(self):
+        pass
+
+    @deprecated(
+        details="The use of `MeasureSet.get_hazard_types` is deprecated "
+        "and has no effect. Measures are no longer indexed "
+        "by `haz_type`."
+    )
+    def get_hazard_type(self, meas=None):
+        pass
+
+    def clear(self, _data: dict | None = None):
+        if _data is not None:
+            warnings.warn(
+                "Tried to clear while providing _data. This is a legacy method of `MeasureSet` replaced by the default `.clear()` method of `MutableMapping`. If you want to change the measures, create a new MeasureSet object instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+
+        self._data.clear()
