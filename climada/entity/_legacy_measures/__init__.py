@@ -19,5 +19,13 @@ with CLIMADA. If not, see <https://www.gnu.org/licenses/>.
 init measures
 """
 
+import warnings
+
+warnings.warn(
+    "This module is now deprecated. Please use climada.entity.measures instead. See https://climada-python.readthedocs.io/en/stable/user-guide/adaptation.html for more.",
+    DeprecationWarning,
+    stacklevel=2,
+)
+
 from .base import *
 from .measure_set import *
