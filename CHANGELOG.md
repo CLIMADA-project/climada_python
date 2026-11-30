@@ -12,6 +12,7 @@ Code freeze date: YYYY-MM-DD
 
 ### Added
 
+- Adds new `MeasureSet` class in place of the legacy one. [#1352](https://github.com/CLIMADA-project/climada_python/pull/1352)
 - Adds new `Measure` class, implementing adaptation measures as closures. [#1279](https://github.com/CLIMADA-project/climada_python/pull/1279)
 - Adds `CostIncome` class and related tutorial for future new `Measure` class. [#1277](https://github.com/CLIMADA-project/climada_python/pull/1277)
 
