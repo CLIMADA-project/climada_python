@@ -214,10 +214,6 @@ def impact_intensity_rp_cutoff_helper(
         exceed_freq = np.cumsum(imp.frequency[sort_idxs])
         events_below_cutoff = sort_idxs[exceed_freq >= (1 / cut_off_rp)]
         # Modify sparse data structure
-        LOGGER.debug(
-            "Events with non zero impacts removed: %s",
-            (imp.at_event[events_below_cutoff].sum() != 0),
-        )
         intensity_modified = hazard.intensity.copy()
         for event in events_below_cutoff:
             start, end = (
