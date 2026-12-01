@@ -10,7 +10,10 @@ build:
 
 python:
   install:
-    - requirements: docs/requirements.txt
+    - method: uv
+      command: sync
+      groups:
+        - doc
 
 formats:
   - pdf
