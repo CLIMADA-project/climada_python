@@ -43,7 +43,7 @@ We also maintain a `Conda environment file <https://docs.conda.io/projects/conda
 However, Conda package requirements might differ from those in the ``pyproject.toml``:
 Package names are different, or different packages might be required altogether.
 This is handled by https://github.com/peanutfun/pyproject-to-conda-env.
-The script translates the ``pyproject.toml`` to an ``environment.yml``file, respecting data on package addition, renaming, or deletion defined in ``transform.yml``.
+The script translates the ``pyproject.toml`` to an ``environment.yml`` file, respecting data on package addition, renaming, or deletion defined in ``transform.yml``.
 The script is executed automatically by pre-commit if ``pyproject.toml`` changes.
 
 Lockfile Use
