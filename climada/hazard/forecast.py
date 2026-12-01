@@ -510,9 +510,9 @@ class HazardForecast(ForecastMixin, Hazard):
 
         dset_squeezed = dset.squeeze(
             [
-                d
-                for d, n in dset.sizes.items()
-                if n == 1 and d not in (leadtime_var, member_var)
+                dim
+                for dim, size in dset.sizes.items()
+                if size == 1 and dim not in (leadtime_var, member_var)
             ]
         )
 
