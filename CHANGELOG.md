@@ -10,6 +10,22 @@ Code freeze date: YYYY-MM-DD
 
 ### Dependency Changes
 
+### Added
+
+### Changed
+
+### Fixed
+
+### Deprecated
+
+### Removed
+
+## 6.2.0
+
+Release date: 2026-11-06
+
+### Dependency Changes
+
 Added:
 
 - `affine` >=2.4,<3.0
@@ -29,6 +45,7 @@ Updated:
 - `pillow` =11.3 &rarr; =13.0
 - `pyarrow` >=21.0 &rarr; >=24.0
 - `pytables` >=3.10 &rarr; >=3.11
+- `python` >=3.10,<3.13 &rarr; >=3.11,<3.14
 - `rasterio` >=1.4 &rarr; >=1.4,<1.5
 - `requests` >=2.32 &rarr; >=2.34
 - `scikit-learn` >=1.7 &rarr; >=1.9
@@ -43,6 +60,7 @@ Updated:
 
 - Support for ensemble forecast data as hazard via `HazardForecast` and `ImpactForecast`, see `doc.user_guide.climada_engine_ImpactForecast.ipynb` [#1115](https://github.com/CLIMADA-project/climada_python/pull/)
 - Better type hints and overloads signatures for ImpactFuncSet [#1250](https://github.com/CLIMADA-project/climada_python/pull/1250)
+- Tutorial for hail hazard data on API [#1275](https://github.com/CLIMADA-project/climada_python/pull/1275)
 - Adds `MeasureConfig` and related dataclasses for new `Measure` object retrocompatibility and (de)serialization capabilities [#1276](https://github.com/CLIMADA-project/climada_python/pull/1276)
 - Add inter- and extrapolation options to `ImpactFreqCurve` with method `interpolate` [#1252](https://github.com/CLIMADA-project/climada_python/pull/1252)
 - Add `trajectory` module to ease the handling of multiple risk assessment at different point in time, and enable interpolation in between. [#1197](https://github.com/CLIMADA-project/climada_python/pull/1197), [#1198](https://github.com/CLIMADA-project/climada_python/pull/1198), [#1199](https://github.com/CLIMADA-project/climada_python/pull/1199), [#1200](https://github.com/CLIMADA-project/climada_python/pull/1197), [#1201](https://github.com/CLIMADA-project/climada_python/pull/1197)
