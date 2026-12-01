@@ -733,7 +733,7 @@ For further information, see the VSCode docs on `Python Testing <https://code.vi
 Spyder
 ^^^^^^
 
-.. dropdown:: Spyter Setup (outdated)
+.. dropdown:: Spyter Setup with Mamba (outdated)
 
    Installing Spyder into the existing Conda environment for CLIMADA might fail depending on the exact versions of dependencies installed.
    Therefore, we recommend installing Spyder in a *separate* environment, and then connecting it to a kernel in the original ``climada_env``.
@@ -987,7 +987,67 @@ You might use CLIMADA in code that requires more packages than the ones readily 
 
          uv run --with <package> <script.py>
 
+      If you want to permanently add a package to your current environment without adding it to the CLIMADA dependencies, use `uv pip <https://docs.astral.sh/uv/reference/cli/#uv-pip>`_:
+
+      .. code-block:: shell
+
+         uv pip install <package>
+
       If you manage a downstream project, you can `add a new dependency <https://docs.astral.sh/uv/guides/projects/#managing-dependencies>`_.
+
+   .. tab-item:: Pip
+      :sync: Pip
+
+      Activate the venv.
+      Then use pip:
+
+      .. code-block:: shell
+
+         python -m pip install <package>
+
+.. _upgrade-packages:
+
+Upgrading Packages
+^^^^^^^^^^^^^^^^^^
+
+Occasionally, you might want to update packages and dependencies in your environment.
+
+.. tab-set::
+   :sync-group: pkg-manager
+
+   .. tab-item:: Mamba
+      :sync: Mamba
+
+      Use ``mamba update``:
+
+      .. code-block:: shell
+
+         mamba update -n climada_env -c conda-forge <package>
+
+   .. tab-item:: uv
+      :sync: uv
+
+      Sync with upgrading specific packages:
+
+      .. code-block:: shell
+
+         uv sync -P <package>
+
+      Or with upgrading all packages:
+
+      .. code-block:: shell
+
+         uv sync --upgrade
+
+      .. attention::
+
+         Upgrading packages will change the ``uv.lock`` file.
+         **Do not** commit these changes unless you know what you are doing.
+         Before :ref:`switching branches <switch-branch>`, you will have to revert these changes (and thus undo the upgrade):
+
+         .. code-block:: shell
+
+            git restore uv.lock
 
    .. tab-item:: Pip
       :sync: Pip
