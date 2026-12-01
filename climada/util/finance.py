@@ -19,14 +19,16 @@ with CLIMADA. If not, see <https://www.gnu.org/licenses/>.
 Finance functionalities.
 """
 
-__all__ = ["net_present_value", "income_group", "gdp"]
+__all__ = ["NoDataError", "net_present_value", "income_group", "gdp"]
 
 import json
 import logging
 import shutil
+import warnings
 
 import numpy as np
 import pandas as pd
+import pycountry
 import requests
 from cartopy.io import shapereader
 
@@ -35,6 +37,11 @@ from climada.util.constants import SYSTEM_DIR
 from climada.util.files_handler import download_file
 
 LOGGER = logging.getLogger(__name__)
+
+
+class NoDataError(LookupError):
+    """Exception raised when requested financial data is unavailable for a country."""
+
 
 WORLD_BANK_INC_GRP = "https://ddh-openapi.worldbank.org/resources/DR0095334/download"
 """Income group historical data from World bank."""
@@ -117,10 +124,20 @@ def income_group(cntry_iso, ref_year, shp_file=None):
         shape file with
         INCOME_GRP attribute for every country. Load Natural Earth admin0
         if not provided.
+
+    Returns
+    -------
+    int, int
+        Closest year (0 for Natural Earth) and income group (1 to 4).
+
+    Raises
+    ------
+    NoDataError
+        If no income group data is found in World Bank or Natural Earth.
     """
     try:
         close_year, close_val = world_bank(cntry_iso, ref_year, "INC_GRP")
-    except (ValueError, KeyError, IndexError):
+    except NoDataError:
         # take value from natural earth repository
         close_year, close_val = nat_earth_adm0(
             cntry_iso, "INCOME_GRP", shp_file=shp_file
@@ -142,14 +159,22 @@ def gdp(cntry_iso, ref_year, shp_file=None, per_capita=False):
         reference year
     shp_file : cartopy.io.shapereader.Reader, optional
         shape file with
-        INCOME_GRP attribute for every country. Load Natural Earth admin0
+        GDP_MD attribute for every country. Load Natural Earth admin0
         if not provided.
     per_capita : boolean, optional
         If True, GDP is returned per capita
 
     Returns
     -------
-    float
+    int, float
+        Closest year and GDP value in current USD.
+
+    Raises
+    ------
+    NoDataError
+        If no GDP data is found in World Bank or Natural Earth.
+    ValueError
+        If ``cntry_iso`` is rejected as invalid by the World Bank API.
     """
     if cntry_iso == "TWN":
         LOGGER.warning(
@@ -163,15 +188,52 @@ def gdp(cntry_iso, ref_year, shp_file=None, per_capita=False):
             close_year, close_val = world_bank(cntry_iso, ref_year, "NY.GDP.PCAP.CD")
         else:
             close_year, close_val = world_bank(cntry_iso, ref_year, "NY.GDP.MKTP.CD")
-    except (ValueError, IndexError, requests.exceptions.ConnectionError) as err:
+    except (NoDataError, requests.exceptions.ConnectionError) as err:
         if isinstance(err, requests.exceptions.ConnectionError):
-            LOGGER.warning("Internet connection failed while retrieving GDPs.")
+            warnings.warn(
+                "Internet connection failed while retrieving GDPs.",
+                UserWarning,
+                stacklevel=2,
+            )
         close_year, close_val = nat_earth_adm0(
             cntry_iso, "GDP_MD", "GDP_YEAR", shp_file
         )
     LOGGER.info("GDP {} {:d}: {:.3e}.".format(cntry_iso, close_year, close_val))
 
     return close_year, close_val
+
+
+def _is_missing_wb_country(country_code: str, indicator: str) -> bool:
+    """Return True if a World Bank ``id == '120'`` error is for a valid ISO3
+    country lacking World Bank coverage rather than an invalid parameter.
+    """
+    if (
+        not isinstance(country_code, str)
+        or not isinstance(indicator, str)
+        or not indicator
+        or any(char in indicator for char in "/?#")
+        or pycountry.countries.get(alpha_3=country_code.upper()) is None
+    ):
+        return False
+    ind_url = f"https://api.worldbank.org/v2/indicators/{indicator}?format=json"
+    ind_resp = requests.get(ind_url, timeout=30)
+    if ind_resp.status_code != 200:
+        return False
+    try:
+        ind_data = json.loads(ind_resp.text)
+    except ValueError:
+        return False
+    return (
+        isinstance(ind_data, list)
+        and len(ind_data) > 1
+        and isinstance(ind_data[1], list)
+        and any(
+            isinstance(entry, dict)
+            and isinstance(entry.get("id"), str)
+            and entry["id"].upper() == indicator.upper()
+            for entry in ind_data[1]
+        )
+    )
 
 
 def download_world_bank_indicator(
@@ -194,6 +256,13 @@ def download_world_bank_indicator(
     -------
     pd.Series
         A series with the values of the indicator for all dates (years) on record
+
+    Raises
+    ------
+    ValueError
+        If the World Bank API rejects ``country_code`` or ``indicator``.
+    NoDataError
+        If no data is available for a valid ISO alpha-3 country and indicator.
     """
     # Download data from API
     raw_data = []
@@ -209,20 +278,25 @@ def download_world_bank_indicator(
 
         # Check if we received an error message
         try:
-            if json_data[0]["message"][0]["id"] == "120":
-                raise ValueError(
-                    "Error requesting data from the World Bank API. Did you use the "
-                    "correct country code and indicator ID?\n"
-                    f"{url}"
+            error_id = json_data[0]["message"][0]["id"]
+        except (KeyError, IndexError, TypeError):
+            error_id = None
+        if error_id == "120":
+            if _is_missing_wb_country(country_code, indicator):
+                raise NoDataError(
+                    f"No data available for country {country_code}, "
+                    f"indicator {indicator}"
                 )
-        # If no, we should be fine
-        except KeyError:
-            pass
+            raise ValueError(
+                "Error requesting data from the World Bank API. Did you use the "
+                "correct country code and indicator ID?\n"
+                f"{url}"
+            )
 
         # Check if there is no data available
         pages = json_data[0]["pages"]
         if pages == 0:
-            raise ValueError(
+            raise NoDataError(
                 f"No data available for country {country_code}, indicator {indicator}"
             )
 
@@ -247,26 +321,31 @@ def download_world_bank_indicator(
 
 
 def world_bank(cntry_iso, ref_year, info_ind):
-    """Get country's GDP from World Bank's data at a given year, or
-    closest year value. If no data, get the natural earth's approximation.
+    """Get a World Bank indicator value for a country at the closest available year.
 
     Parameters
     ----------
     cntry_iso : str
-        key = ISO alpha_3 country
+        Country code in ISO 3166-1 alpha-3 format.
     ref_year : int
-        reference year
+        Reference year.
     info_ind : str
-        indicator of World Bank, e.g. 'NY.GDP.MKTP.CD'. If
-        'INC_GRP', historical income groups from excel file used.
+        World Bank API indicator ID (e.g., ``'NY.GDP.MKTP.CD'``), or
+        ``'INC_GRP'`` to read historical income groups from ``OGHIST.xls``.
 
     Returns
     -------
-    int, float
+    int, float or int
+        Closest year and indicator value (``int`` for ``'INC_GRP'``, ``float`` otherwise).
 
     Raises
     ------
-    IOError, KeyError, IndexError
+    NoDataError
+        If the country has no non-missing data for ``info_ind``.
+    ValueError
+        If ``cntry_iso`` or ``info_ind`` is rejected by the World Bank API.
+    requests.exceptions.RequestException, climada.util.files_handler.DownloadException
+        If downloading the World Bank data fails.
     """
     if info_ind != "INC_GRP":
         cntry_gdp = download_world_bank_indicator(
@@ -276,9 +355,8 @@ def world_bank(cntry_iso, ref_year, info_ind):
         sort_years = np.abs(years - ref_year).argsort()
         close_val = cntry_gdp.iloc[sort_years].dropna()
         if close_val.empty:
-            raise ValueError(
-                f"No World Bank indicator '{info_ind}' data available for "
-                f"{cntry_iso}"
+            raise NoDataError(
+                f"No World Bank indicator '{info_ind}' data available for {cntry_iso}"
             )
         close_year = close_val.index[0]
         close_val = float(close_val.iloc[0])
@@ -294,14 +372,18 @@ def world_bank(cntry_iso, ref_year, info_ind):
             INCOME_GRP_WB_TABLE.keys(), INCOME_GRP_WB_TABLE.values()
         )
 
-        cntry_dfr = dfr_wb.loc[cntry_iso]
+        try:
+            cntry_dfr = dfr_wb.loc[cntry_iso]
+        except KeyError as err:
+            raise NoDataError(
+                f"No World Bank indicator '{info_ind}' data available for {cntry_iso}"
+            ) from err
         close_val = cntry_dfr.iloc[
             np.abs(np.array(cntry_dfr.index[1:]) - ref_year).argsort() + 1
         ].dropna()
         if close_val.empty:
-            raise ValueError(
-                f"No World Bank indicator '{info_ind}' data available for "
-                f"{cntry_iso}"
+            raise NoDataError(
+                f"No World Bank indicator '{info_ind}' data available for {cntry_iso}"
             )
         close_year = close_val.index[0]
         close_val = int(close_val.iloc[0])
@@ -310,7 +392,7 @@ def world_bank(cntry_iso, ref_year, info_ind):
 
 
 def nat_earth_adm0(cntry_iso, info_name, year_name=None, shp_file=None):
-    """Get country's parameter from natural earth's admin0 shape file.
+    """Get country's parameter from Natural Earth's admin0 shape file.
 
     Parameters
     ----------
@@ -323,42 +405,59 @@ def nat_earth_adm0(cntry_iso, info_name, year_name=None, shp_file=None):
         e.g. 'GDP_YEAR'
     shp_file : cartopy.io.shapereader.Reader, optional
         shape file with
-        INCOME_GRP attribute for every country. Load Natural Earth admin0
+        the requested attribute for every country. Load Natural Earth admin0
         if not provided.
 
     Returns
     -------
-    int, float
+    int, float or int
+        Attribute year (0 if ``year_name`` is omitted) and value.
 
     Raises
     ------
-    ValueError
+    NoDataError
+        If no matching country record or valid attribute value is found.
     """
+    if not cntry_iso or cntry_iso == "-99":
+        raise NoDataError(f"No {info_name} data for country {cntry_iso} found.")
     if not shp_file:
         shp_file = _nat_earth_shp("10m", "cultural", "admin_0_countries")
 
     close_val = None
     close_year = 0
-    iso_keys = ("ADM0_A3", "ISO_A3", "WB_A3", "ADM0_A3_US")
     for info in shp_file.records():
-        if any(info.attributes.get(k) == cntry_iso for k in iso_keys):
-            close_val = info.attributes[info_name]
-            if year_name:
-                close_year = int(info.attributes[year_name])
+        attrs = info.attributes
+        if cntry_iso in (
+            attrs.get("ADM0_A3"),
+            attrs.get("ISO_A3"),
+            attrs.get("WB_A3"),
+            attrs.get("ADM0_A3_US"),
+        ):
+            close_val = attrs[info_name]
+            close_year = int(attrs[year_name]) if year_name else 0
             break
 
-    if close_val is None:
-        raise ValueError("No GDP for country %s found." % cntry_iso)
-
     # the variable name changed in Natural Earth v5.0.0
-    if info_name in ["GDP_MD", "GDP_MD_EST"]:
-        if close_val == 0:
-            LOGGER.warning(
-                "Natural Earth %s for country %s is 0.", info_name, cntry_iso
-            )
-        close_val *= 1e6
+    if info_name in ["GDP_MD", "GDP_MD_EST"] and close_val is not None:
+        if close_val < 0:
+            close_val = None
+        else:
+            if close_val == 0:
+                warnings.warn(
+                    f"Natural Earth {info_name} for country {cntry_iso} is 0.",
+                    UserWarning,
+                    stacklevel=2,
+                )
+            close_val *= 1e6
     elif info_name == "INCOME_GRP":
-        close_val = INCOME_GRP_NE_TABLE.get(int(close_val[0]))
+        close_val = (
+            INCOME_GRP_NE_TABLE.get(int(close_val[0]))
+            if isinstance(close_val, str) and close_val[:1].isdigit()
+            else None
+        )
+
+    if close_val is None:
+        raise NoDataError(f"No {info_name} data for country {cntry_iso} found.")
 
     return close_year, close_val
 
@@ -462,6 +561,18 @@ def world_bank_wealth_account(
         to include the built-up (or urban) land value, thus this divides
         by a factor 1.24. (See section 9.2 of the worldbank methodology mentioned above).
         Default: True.
+
+    Returns
+    -------
+    int, float, int
+        Year, wealth value in USD, and quality flag (``1`` WB data, ``0`` GDP fallback).
+
+    Raises
+    ------
+    NoDataError
+        If data is missing and cannot be estimated via the ``'NW.PCA.TO'`` fallback.
+    ValueError
+        If ``cntry_iso`` or ``variable_name`` is rejected by the World Bank API.
     """
 
     try:
@@ -470,27 +581,29 @@ def world_bank_wealth_account(
             indicator=variable_name,
         ).dropna()
         if data_wealth.empty:
-            raise ValueError(
+            raise NoDataError(
                 f"No World Bank indicator '{variable_name}' data available "
                 f"for {cntry_iso}"
             )
-    except ValueError:
+    except NoDataError:
         if "NW.PCA.TO" in variable_name:
-            LOGGER.warning(
-                "No data available for country. Using non-financial wealth instead"
+            warnings.warn(
+                "No data available for country. Using non-financial wealth instead",
+                UserWarning,
+                stacklevel=2,
             )
             gdp_year, gdp_val = gdp(cntry_iso, ref_year)
             fac = wealth2gdp(cntry_iso)[1]
             if np.isnan(fac):
-                LOGGER.warning(
-                    "Missing wealth-to-gdp factor for country %s. "
+                warnings.warn(
+                    f"Missing wealth-to-gdp factor for country {cntry_iso}. "
                     "Using GDP instead.",
-                    cntry_iso,
+                    UserWarning,
+                    stacklevel=2,
                 )
                 fac = 1.0
             return gdp_year, np.around((fac * gdp_val), 1), 0
-        else:
-            raise
+        raise
 
     years = data_wealth.index.values
     if ref_year in years:
