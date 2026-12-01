@@ -21,8 +21,8 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Mathematics"
 ]
 dependencies = [
-    "affine<3.0",
-    "bayesian-optimization<2",
+    "affine>=2.4,<3.0",  # see #1311, affine 3.0 cannot read metadata from hdf5 files written by climada < 6.1
+    "bayesian-optimization>=1.5,<2",
     "bottleneck>=1.6.0",
     "cartopy>=0.25.0",
     "cfgrib>=0.9",
@@ -35,11 +35,11 @@ dependencies = [
     "geopandas>=1.1",
     "h5py>=3.16.0",
     "haversine>=2.9.0",
-    "matplotlib>=3.10,<3.11",
+    "matplotlib>=3.10,<3.11",  # see #1298, https://github.com/matplotlib/matplotlib/issues/31926
     "netcdf4>=1.7",
     "numba>=0.67",
     "openpyxl>=3.1",
-    "pandas>=2.2,<2.3",
+    "pandas>=2.3,<3.0",
     "pathos>=0.3",
     "peewee>=4.4",
     "pillow>=12.2.0",
@@ -48,6 +48,7 @@ dependencies = [
     "pycountry>=24.6",
     "pyproj>=3.7",
     "rasterio>=1.4,<1.5",
+    "requests>=2.34",
     "salib>=1.5.2",
     "scikit-learn>=1.9",
     "scipy>=1.17",
@@ -74,6 +75,7 @@ test = [
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
     "pytest-subtests>=0.15.0",
+    "unittest-xml-reporting>=3.2",
 ]
 doc = [
     {include-group = "interactive"},

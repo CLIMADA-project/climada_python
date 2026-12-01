@@ -125,7 +125,7 @@ Depending on your setup, you are free to choose another allowed version, but we 
    :width: 60%
 
    * - **Supported Version**
-     - ``3.11``
+     - ``3.12``
    * - Allowed Versions
      - ``3.11``, ``3.12``, ``3.13``
 

@@ -4,8 +4,8 @@ channels:
 - conda-forge
 - nodefaults
 dependencies:
-- affine<3.0
-- bayesian-optimization<2
+- affine<3.0,>=2.4
+- bayesian-optimization<2,>=1.5
 - bottleneck>=1.6.0
 - cartopy>=0.25.0
 - cfgrib>=0.9
@@ -20,7 +20,7 @@ dependencies:
 - netcdf4>=1.7
 - numba>=0.67
 - openpyxl>=3.1
-- pandas<2.3,>=2.2
+- pandas<3.0,>=2.3
 - pathos>=0.3
 - peewee>=4.4
 - pillow>=12.2.0
@@ -32,6 +32,7 @@ dependencies:
 - pytables>=3.11
 - python-eccodes>=2.47.0
 - rasterio<1.5,>=1.4
+- requests>=2.34
 - salib>=1.5.2
 - scikit-learn>=1.9
 - scipy>=1.17
