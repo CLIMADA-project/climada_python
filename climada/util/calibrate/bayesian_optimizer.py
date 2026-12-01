@@ -19,6 +19,7 @@ Calibration with Bayesian Optimization
 """
 
 import logging
+from abc import ABC, abstractmethod
 from collections import deque, namedtuple
 from dataclasses import InitVar, dataclass, field
 from itertools import combinations, repeat
@@ -312,7 +313,87 @@ class StopEarly(Exception):
 
 
 @dataclass(eq=False)
-class BayesianOptimizerController(object):
+class BayesianOptimizerControllerBase(ABC):
+    init_points: int
+    n_iter: int
+    max_iterations: int
+    iterations: int = field(init=False, default=0)
+
+    @abstractmethod
+    def update(self, event: str, instance: BayesianOptimization) -> None:
+        pass
+
+    @abstractmethod
+    def optimizer_params(self) -> dict[str, int | float | str | UtilityFunction]:
+        pass
+
+
+@dataclass(eq=False)
+class TargetCostBayesianOptimizerController(BayesianOptimizerControllerBase):
+    target: float
+    kappa: float = 2.5
+    utility_func_kwargs: dict[str, int | float | str] = field(default_factory=dict)
+    steps: int = field(init=False, default=0)
+
+    def _reached_target(self, instance: BayesianOptimization) -> bool:
+        """Check if we reached the target"""
+        instance_max = instance.max
+        if not instance_max or instance_max.get("target") is None:
+            # During constrained optimization, there might not be a maximum
+            # value since the optimizer might've not encountered any points
+            # that fulfill the constraints.
+            return False
+
+        return abs(instance_max["target"]) < abs(self.target)
+
+    def update(self, event: str, instance: BayesianOptimization):
+        """Update the step tracker of this instance.
+
+        For step events, check if the latest guess is the new maximum. Also check if the
+        iteration will be stopped early.
+
+        For end events, check if any improvement occured. If not, stop the optimization.
+
+        Parameters
+        ----------
+        event : bayes_opt.Events
+            The event descriptor
+        instance : bayes_opt.BayesianOptimization
+            Optimization instance triggering the event
+
+        Raises
+        ------
+        StopIteration
+            If an entire iteration did not achieve improvement, stop the optimization.
+        """
+        reached_target = self._reached_target(instance=instance)
+
+        if event == Events.OPTIMIZATION_STEP and reached_target:
+            LOGGER.info("Target reached. Stop optimization.")
+            raise StopIteration()
+
+        if event == Events.OPTIMIZATION_END:
+            self.iterations += 1
+            if (self.iterations >= self.max_iterations) and not reached_target:
+                LOGGER.warning("Target not reached in maximum iterations!")
+
+    def optimizer_params(self) -> dict[str, int | float | str | UtilityFunction]:
+        """Return parameters for the optimizer
+
+        In the current implementation, these do not change.
+        """
+        return {
+            "init_points": self.init_points,
+            "n_iter": self.n_iter,
+            "acquisition_function": UtilityFunction(
+                kappa=self.kappa,
+                **self.utility_func_kwargs,
+            ),
+        }
+
+
+@dataclass(eq=False)
+class BayesianOptimizerController(BayesianOptimizerControllerBase):
     """A class for controlling the iterations of a :py:class:`BayesianOptimizer`.
 
     Each iteration in the optimizer consists of a random sampling of the parameter space
@@ -631,12 +712,12 @@ class BayesianOptimizer(Optimizer):
 
         Parameters
         ----------
-        controller : BayesianOptimizerController
+        controller : BayesianOptimizerControllerBase
             The controller instance used to set the optimization iteration parameters.
         kwargs
             Further keyword arguments passed to ``BayesianOptimization.maximize``. Note
             that some arguments are also provided by
-            :py:meth:`BayesianOptimizerController.optimizer_params`.
+            :py:meth:`BayesianOptimizerControllerBase.optimizer_params`.
 
         Returns
         -------

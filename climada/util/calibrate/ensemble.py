@@ -206,6 +206,7 @@ class EnsembleOptimizerOutput:
         # Fill with data
         data["Parameters"] = pd.DataFrame.from_records([out.params for out in outputs])
         data["Event"] = pd.DataFrame.from_records([out.event_info for out in outputs])
+        data["Target"] = [out.target for out in outputs]
 
         return cls(data=data)
 
