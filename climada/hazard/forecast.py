@@ -508,7 +508,13 @@ class HazardForecast(ForecastMixin, Hazard):
             )
         )
 
-        dset_squeezed = dset.squeeze()
+        dset_squeezed = dset.squeeze(
+            [
+                dim
+                for dim, size in dset.sizes.items()
+                if size == 1 and dim not in (leadtime_var, member_var)
+            ]
+        )
 
         # Prepare coordinate_vars for parent call
         parent_coord_vars = {
