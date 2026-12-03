@@ -20,6 +20,8 @@ Code freeze date: YYYY-MM-DD
 
 ### Removed
 
+- `climada.util.coordinates.km_to_degree` and `climada.util.coordinates.degree_to_km`, use `climada.util.constants.ONE_LAT_KM` instead.
+
 ## 6.2.0
 
 Release date: 2026-11-06
@@ -77,6 +79,7 @@ Updated:
 
 ### Fixed
 
+- Fix undesired squeezing of the member and lead time dimensions when they have a length of 1 in `HazardForecast.from_xarray_raster`  [#1361](https://github.com/CLIMADA-project/climada_python/issues/1361).
 - Preserve explicitly mapped dates in `HazardForecast.from_xarray_raster` [#1305](https://github.com/CLIMADA-project/climada_python/issues/1305).
 - Fixed asset count in impact logging message [#1195](https://github.com/CLIMADA-project/climada_python/pull/1195).
 - `Hazard.from_raster_xarray` now returns a sparse matrix instead of a sparse array [#1261](https://github.com/CLIMADA-project/climada_python/pull/1261).
