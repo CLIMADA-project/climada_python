@@ -27,8 +27,8 @@ repos:
     hooks:
       - id: uv-lock
 
-  - repo: https://github.com/peanutfun/pyproject-to-conda-env
-    rev: v1.1
+  - repo: https://github.com/CLIMADA-project/pyproject-to-conda-env
+    rev: v1.2.0
     hooks:
       - id: pyproject_to_conda_env
         files: ^(pyproject\.toml|requirements/(transform|env_climada)\.yml)$
