@@ -26,11 +26,13 @@ approach is used: computation is only done when required, and then stored.
 
 """
 
+from __future__ import annotations
+
 import datetime
 import itertools
 import logging
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
@@ -38,8 +40,12 @@ from scipy.sparse import csr_matrix
 
 from climada.engine.impact import Impact, ImpactFreqCurve
 from climada.engine.impact_calc import ImpactCalc
-from climada.entity.measures import Measure
-from climada.entity.measures.types import KwargsSpec, MeasureKwargs
+
+if TYPE_CHECKING:
+    from climada.entity.measures import Measure
+    from climada.entity.measures.types import KwargsSpec
+
+from climada.entity.measures.types import MeasureKwargs
 from climada.trajectories.constants import (
     AAI_METRIC_NAME,
     CONTRIBUTION_BASE_RISK_NAME,
@@ -413,7 +419,7 @@ class CalcRiskMetricsPoints:
         measure: Measure,
         enforce_copy: bool = True,
         kwargs_spec: KwargsSpec | None = None,
-    ) -> "CalcRiskMetricsPoints":
+    ) -> CalcRiskMetricsPoints:
         """Creates a new `CalcRiskMetricsPoints` object by applying the effects
         of the given measure.
 
@@ -660,7 +666,7 @@ class CalcRiskMetricsPeriod:
         self._impact_computation_strategy = value
         self._reset_impact_data()
 
-    def apply_measure(self, measure: Measure) -> "CalcRiskMetricsPeriod":
+    def apply_measure(self, measure: Measure) -> CalcRiskMetricsPeriod:
         """Creates a new `CalcRiskMetricsPeriod` object with a measure.
 
         The given measure is applied to both snapshot of the risk period.

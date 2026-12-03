@@ -23,17 +23,21 @@ at a specific date.
 
 """
 
+from __future__ import annotations
+
 import copy
 import datetime
 import logging
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 import pandas as pd
 
 from climada.entity.exposures import Exposures
 from climada.entity.impact_funcs import ImpactFuncSet
-from climada.entity.measures import Measure
+
+if TYPE_CHECKING:
+    from climada.entity.measures import Measure
 from climada.hazard import Hazard
 
 LOGGER = logging.getLogger(__name__)
