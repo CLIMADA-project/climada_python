@@ -7,7 +7,7 @@ dependencies:
 - affine<3.0,>=2.4
 - bayesian-optimization<2,>=1.5
 - bottleneck>=1.6.0
-- cartopy>=0.25.0
+- cartopy>=0.26
 - cfgrib>=0.9
 - contextily>=1.7.0
 - dask>=2026.8
@@ -16,7 +16,7 @@ dependencies:
 - geopandas>=1.1
 - h5py>=3.16.0
 - haversine>=2.9.0
-- matplotlib<3.11,>=3.10
+- matplotlib>=3.11
 - netcdf4>=1.7
 - numba>=0.67
 - openpyxl>=3.1
