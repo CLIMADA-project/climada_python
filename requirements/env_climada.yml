@@ -12,7 +12,6 @@ dependencies:
 - contextily>=1.7.0
 - dask>=2026.8
 - deprecation>=2.1.0
-- fiona>=1.10
 - geopandas>=1.1
 - h5py>=3.16.0
 - haversine>=2.9.0
