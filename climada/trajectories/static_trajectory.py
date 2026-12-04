@@ -22,7 +22,8 @@ of risk at multiple points in time (snapshots).
 """
 
 import logging
-from typing import Iterable
+from collections.abc import Iterable
+from typing import ClassVar
 
 import pandas as pd
 
@@ -32,11 +33,8 @@ from climada.trajectories.constants import (
     AAI_METRIC_NAME,
     AAI_PER_GROUP_METRIC_NAME,
     COORD_ID_COL_NAME,
-    DATE_COL_NAME,
     EAI_METRIC_NAME,
     GROUP_COL_NAME,
-    MEASURE_COL_NAME,
-    METRIC_COL_NAME,
     RETURN_PERIOD_METRIC_NAME,
 )
 from climada.trajectories.impact_calc_strat import (
@@ -45,12 +43,12 @@ from climada.trajectories.impact_calc_strat import (
 )
 from climada.trajectories.snapshot import Snapshot
 from climada.trajectories.trajectory import (
-    DEFAULT_ALLGROUP_NAME,
     DEFAULT_DF_COLUMN_PRIORITY,
     DEFAULT_RP,
+    INDEXING_COLUMNS,
     RiskTrajectory,
 )
-from climada.util import log_level
+from climada.util import CONFIG, log_level
 from climada.util.dataframe_handling import reorder_dataframe_columns
 
 LOGGER = logging.getLogger(__name__)
@@ -72,7 +70,7 @@ class StaticRiskTrajectory(RiskTrajectory):
 
     """
 
-    POSSIBLE_METRICS = [
+    POSSIBLE_METRICS: ClassVar = [
         EAI_METRIC_NAME,
         AAI_METRIC_NAME,
         RETURN_PERIOD_METRIC_NAME,
@@ -92,7 +90,7 @@ class StaticRiskTrajectory(RiskTrajectory):
 
     """
 
-    _DEFAULT_ALL_METRICS = [
+    _DEFAULT_ALL_METRICS: ClassVar = [
         AAI_METRIC_NAME,
         RETURN_PERIOD_METRIC_NAME,
         AAI_PER_GROUP_METRIC_NAME,
@@ -141,7 +139,7 @@ class StaticRiskTrajectory(RiskTrajectory):
     @impact_computation_strategy.setter
     def impact_computation_strategy(self, value, /):
         if not isinstance(value, ImpactComputationStrategy):
-            raise ValueError(
+            raise TypeError(
                 "The provided impact computation strategy is not an ImpactComputationStrategy, "
                 "please refer to the documentation to define your own strategies or stick to the "
                 "default one"
@@ -219,35 +217,46 @@ class StaticRiskTrajectory(RiskTrajectory):
             if tmp is None:
                 return tmp
 
-        tmp = tmp.set_index(
-            [DATE_COL_NAME, GROUP_COL_NAME, MEASURE_COL_NAME, METRIC_COL_NAME]
-        )
-        if COORD_ID_COL_NAME in tmp.columns:
-            tmp = tmp.set_index([COORD_ID_COL_NAME], append=True)
+        tmp = self._metric_post_treatment(tmp)
 
-        # When more than 2 snapshots, there might be duplicated rows, we need to remove them.
-        # Should not be the case in static trajectory, but in any case we really don't want
-        # duplicated rows, which would mess up some dataframe manipulation down the road.
-        if tmp.index.duplicated().any():
-            LOGGER.warning(
-                "Duplicated rows were found in the results. Will keep the first one."
-            )
-            tmp = tmp[~tmp.index.duplicated(keep="first")]
+        if CONFIG.trajectory_caching.bool():
+            LOGGER.debug("All computing done, caching value.")
+            setattr(self, attr_name, tmp)
+            return getattr(self, attr_name)
 
-        tmp = tmp.reset_index()
-        if self._all_groups_name not in tmp[GROUP_COL_NAME].cat.categories:
-            tmp[GROUP_COL_NAME] = tmp[GROUP_COL_NAME].cat.add_categories(
-                [self._all_groups_name]
-            )
-            tmp[GROUP_COL_NAME] = tmp[GROUP_COL_NAME].fillna(self._all_groups_name)
+        return tmp
+
+    def _metric_post_treatment(self, metric_df: pd.DataFrame) -> pd.DataFrame:
+        metric_df = self._avoid_duplicates(metric_df)
+        metric_df = self._handle_group_categories(metric_df)
 
         if self._risk_disc_rates:
-            tmp = self.npv_transform(tmp, self._risk_disc_rates)
+            LOGGER.debug("Found risk discount rate. Computing NPV.")
+            metric_df = self.npv_transform(metric_df, self._risk_disc_rates)
 
-        tmp = reorder_dataframe_columns(tmp, DEFAULT_DF_COLUMN_PRIORITY)
+        metric_df = reorder_dataframe_columns(metric_df, DEFAULT_DF_COLUMN_PRIORITY)
+        return metric_df
 
-        setattr(self, attr_name, tmp)
-        return getattr(self, attr_name)
+    def _avoid_duplicates(self, metric_df: pd.DataFrame) -> pd.DataFrame:
+        metric_df = metric_df.set_index(INDEXING_COLUMNS)
+        if COORD_ID_COL_NAME in metric_df.columns:
+            metric_df = metric_df.set_index([COORD_ID_COL_NAME], append=True)
+
+        # When more than 2 snapshots, there are duplicated rows, we need to remove them.
+        metric_df = metric_df[~metric_df.index.duplicated(keep="first")]
+        metric_df = metric_df.reset_index()
+        return metric_df
+
+    def _handle_group_categories(self, metric_df: pd.DataFrame) -> pd.DataFrame:
+        if self._all_groups_name not in metric_df[GROUP_COL_NAME].cat.categories:
+            metric_df[GROUP_COL_NAME] = metric_df[GROUP_COL_NAME].cat.add_categories(
+                [self._all_groups_name]
+            )
+            metric_df[GROUP_COL_NAME] = metric_df[GROUP_COL_NAME].fillna(
+                self._all_groups_name
+            )
+
+        return metric_df
 
     def eai_metrics(self, **kwargs) -> pd.DataFrame:
         """Return the estimated annual impacts at each exposure point for each date.
