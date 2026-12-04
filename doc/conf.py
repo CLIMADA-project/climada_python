@@ -271,6 +271,11 @@ def remove_module_docstring(app, what, name, obj, options, lines):
 
 autodoc_member_order = "bysource"
 
+# --- Sphinx Tab settings ---
+
+# Disable option to close tabs completely
+sphinx_tabs_disable_tab_closing = True
+
 # --- MYST Parser settings ----
 
 # Jupyter Notebooks will not be executed when creating the docs
