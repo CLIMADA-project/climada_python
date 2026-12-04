@@ -12,7 +12,6 @@ dependencies:
   - dask>=2026.8
   - deprecation>=2.1
   - eccodes>=2.47
-  - fiona>=1.10
   - gdal>=3.12,<3.13
   - geopandas>=1.1
   - h5py>=3.16
