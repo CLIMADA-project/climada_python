@@ -16,6 +16,8 @@ Code freeze date: YYYY-MM-DD
 
 ### Fixed
 
+- `climada.util.finance`: Introduce `NoDataError` (`LookupError` subclass) for missing country/indicator data, handle missing World Bank indicators, fallback Natural Earth ISO attributes (`ISO_A3`, `WB_A3`, `ADM0_A3_US`), zero-GDP territories, and missing `wealth2gdp` factors [#1331](https://github.com/CLIMADA-project/climada_python/issues/1331) [#1349](https://github.com/CLIMADA-project/climada_python/pull/1349).
+
 ### Deprecated
 
 ### Removed

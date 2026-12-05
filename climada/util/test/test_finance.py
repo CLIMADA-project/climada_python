@@ -20,13 +20,17 @@ Test of finance module
 """
 
 import unittest
+from unittest.mock import patch
 
 import numpy as np
+import pandas as pd
 from cartopy.io import shapereader
 
 from climada.util.finance import (
     WB_URBAN_LAND_MARKUP,
+    NoDataError,
     _gdp_twn,
+    _is_missing_wb_country,
     download_world_bank_indicator,
     gdp,
     income_group,
@@ -101,6 +105,84 @@ class TestWBData(unittest.TestCase):
         self.assertEqual(ne_year, ref_year)
         self.assertEqual(ne_val, ref_val)
 
+    def test_ne_fallback_iso_and_zero_gdp_pass(self):
+        """Test nat_earth_adm0 fallback ISO attributes, zero-GDP warning, and NoDataError."""
+        ne_year, ne_val = nat_earth_adm0("ESH", "GDP_MD", "GDP_YEAR", SHP_FILE)
+        self.assertEqual(ne_year, 2007)
+        self.assertEqual(ne_val, 9.07e08)
+
+        ne_year, ne_val = nat_earth_adm0("ALA", "INCOME_GRP", shp_file=SHP_FILE)
+        self.assertEqual(ne_year, 0)
+        self.assertEqual(ne_val, 4)
+
+        with self.assertWarnsRegex(
+            UserWarning, "Natural Earth GDP_MD for country HMD is 0."
+        ):
+            ne_year, ne_val = nat_earth_adm0("HMD", "GDP_MD", "GDP_YEAR", SHP_FILE)
+        self.assertEqual(ne_year, 2016)
+        self.assertEqual(ne_val, 0.0)
+
+        with self.assertRaisesRegex(
+            NoDataError, "No GDP_MD data for country ZZZ found."
+        ):
+            nat_earth_adm0("ZZZ", "GDP_MD", "GDP_YEAR", SHP_FILE)
+
+        with self.assertRaisesRegex(
+            NoDataError, "No GDP_MD data for country VAT found."
+        ):
+            nat_earth_adm0("VAT", "GDP_MD", "GDP_YEAR", SHP_FILE)
+
+        with self.assertRaisesRegex(
+            NoDataError, "No GDP_MD data for country -99 found."
+        ):
+            nat_earth_adm0("-99", "GDP_MD", "GDP_YEAR", SHP_FILE)
+
+        with self.assertRaisesRegex(
+            NoDataError, "No INCOME_GRP data for country SPI found."
+        ):
+            nat_earth_adm0("SPI", "INCOME_GRP", shp_file=SHP_FILE)
+
+    def test_no_data_error_hierarchy_and_propagation(self):
+        """Test NoDataError subclasses LookupError and fallbacks do not catch ValueError."""
+        self.assertTrue(issubclass(NoDataError, LookupError))
+
+        with patch("climada.util.finance.requests.get") as mock_get:
+            mock_get.return_value.status_code = 500
+            mock_get.return_value.text = '[{"total": 1}, [{"id": "NY.GDP.MKTP.CD"}]]'
+            self.assertFalse(_is_missing_wb_country("ESH", "NY.GDP.MKTP.CD"))
+            mock_get.return_value.status_code = 200
+            mock_get.return_value.text = '[{"total": 1}, [{"id": null}]]'
+            self.assertFalse(_is_missing_wb_country("ESH", "NY.GDP.MKTP.CD"))
+        self.assertFalse(_is_missing_wb_country(None, "NY.GDP.MKTP.CD"))
+
+        empty_series = pd.Series([np.nan, np.nan], index=[2019, 2020])
+        with patch(
+            "climada.util.finance.download_world_bank_indicator",
+            return_value=empty_series,
+        ):
+            with self.assertRaisesRegex(
+                NoDataError,
+                "No World Bank indicator 'NY.GDP.MKTP.CD' data available for GIB",
+            ):
+                world_bank("GIB", 2020, "NY.GDP.MKTP.CD")
+
+        with self.assertRaisesRegex(
+            NoDataError, "No World Bank indicator 'INC_GRP' data available for AIA"
+        ):
+            world_bank("AIA", 2012, "INC_GRP")
+
+        with patch(
+            "climada.util.finance.world_bank", side_effect=NoDataError("missing")
+        ):
+            self.assertEqual(income_group("ALA", 2012, SHP_FILE), (0, 4))
+            self.assertEqual(gdp("ESH", 2012, SHP_FILE), (2007, 9.07e08))
+
+        with patch("climada.util.finance.world_bank", side_effect=ValueError("bad")):
+            with self.assertRaisesRegex(ValueError, "bad"):
+                income_group("ALA", 2012, SHP_FILE)
+            with self.assertRaisesRegex(ValueError, "bad"):
+                gdp("ESH", 2012, SHP_FILE)
+
     def test_gdp_sxm_2010_pass(self):
         """Test gdp function Sint Maarten."""
         # If World Bank input data changes, make sure to set ref_year to a year where
@@ -163,9 +245,19 @@ class TestWBData(unittest.TestCase):
             download_world_bank_indicator("ESP", "BogusIndicator")
         with self.assertRaisesRegex(
             ValueError,
+            "Did you use the correct country code",
+        ):
+            download_world_bank_indicator("ESH", "BogusIndicator")
+        with self.assertRaisesRegex(
+            NoDataError,
             "No data available for country AIA, indicator NY.GDP.MKTP.CD",
         ):
             download_world_bank_indicator("AIA", "NY.GDP.MKTP.CD")
+        with self.assertRaisesRegex(
+            NoDataError,
+            "No data available for country ESH, indicator NY.GDP.MKTP.CD",
+        ):
+            download_world_bank_indicator("ESH", "NY.GDP.MKTP.CD")
 
 
 class TestWealth2GDP(unittest.TestCase):
@@ -271,6 +363,29 @@ class TestWBWealthAccount(unittest.TestCase):
         self.assertEqual(q, 0)
         self.assertEqual(wb_year, ref_year)
         self.assertIn(wb_val, ref_val)
+
+    def test_pca_missing_wealth2gdp_factor_pass(self):
+        """Test world_bank_wealth_account warnings, fallback, and ValueError propagation."""
+        ref_year = 2015
+        cntry_iso = "LBY"
+        with self.assertWarnsRegex(
+            UserWarning, "Missing wealth-to-gdp factor for country LBY."
+        ):
+            wb_year, wb_val, q = world_bank_wealth_account(
+                cntry_iso, ref_year, no_land=True
+            )
+        gdp_year, gdp_val = gdp(cntry_iso, ref_year)
+        self.assertEqual(q, 0)
+        self.assertEqual(wb_year, gdp_year)
+        self.assertFalse(np.isnan(wb_val))
+        self.assertAlmostEqual(wb_val, np.around(gdp_val, 1))
+
+        with patch(
+            "climada.util.finance.download_world_bank_indicator",
+            side_effect=ValueError("bad input"),
+        ):
+            with self.assertRaisesRegex(ValueError, "bad input"):
+                world_bank_wealth_account("LBY", ref_year, no_land=True)
 
 
 # Execute Tests
