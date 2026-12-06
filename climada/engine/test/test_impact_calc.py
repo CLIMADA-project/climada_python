@@ -504,15 +504,41 @@ class TestImpactCalc(unittest.TestCase):
         self.assertEqual(icalc.n_events, len(impact.at_event))
         self.assertEqual(0, impact.at_event[0])
         self.assertEqual(0, impact.at_event[7225])
-        self.assertAlmostEqual(147188636, impact.at_event[13809], delta=1)
+        self.assertAlmostEqual(147205186, impact.at_event[13809], delta=1)
         self.assertAlmostEqual(70761282665, impact.at_event[12147], delta=1)
         self.assertEqual(0, impact.at_event[14449])
         self.assertEqual(icalc.n_exp_pnt, len(impact.eai_exp))
-        self.assertAlmostEqual(151847975, impact.eai_exp[0], delta=1)
-        self.assertAlmostEqual(137341654, impact.eai_exp[25], delta=1)
-        self.assertAlmostEqual(106676521, impact.eai_exp[49], delta=1)
+        self.assertAlmostEqual(151848103, impact.eai_exp[0], delta=1)
+        self.assertAlmostEqual(137341782, impact.eai_exp[25], delta=1)
+        self.assertAlmostEqual(106676628, impact.eai_exp[49], delta=1)
         self.assertAlmostEqual(6.570532945599105e11, impact.tot_value)
-        self.assertAlmostEqual(6511839456, impact.aai_agg, delta=1)
+        self.assertAlmostEqual(6511845498, impact.aai_agg, delta=1)
+
+    def test_calc_insured_impact_no_cover_below_deductible(self):
+        """Insured losses must not become negative when no cover is applied."""
+        exp = ENT.exposures.copy()
+        exp.gdf["deductible"] = exp.gdf["value"].to_numpy() + 1.0
+        icalc = ImpactCalc(exp, ENT.impact_funcs, HAZ)
+
+        impact_saved = icalc.impact(ignore_cover=True, save_mat=True)
+        impact_streamed = icalc.impact(
+            ignore_cover=True, save_mat=False, assign_centroids=False
+        )
+
+        for impact in (impact_saved, impact_streamed):
+            negative_metrics = (
+                np.count_nonzero(impact.at_event < 0.0),
+                np.count_nonzero(impact.eai_exp < 0.0),
+                impact.aai_agg < 0.0,
+            )
+            self.assertEqual(negative_metrics, (0, 0, False))
+            np.testing.assert_array_equal(impact.at_event, np.zeros(HAZ.size))
+            np.testing.assert_array_equal(impact.eai_exp, np.zeros(len(exp.gdf)))
+            self.assertEqual(impact.aai_agg, 0.0)
+
+        np.testing.assert_array_equal(impact_saved.at_event, impact_streamed.at_event)
+        np.testing.assert_array_equal(impact_saved.eai_exp, impact_streamed.eai_exp)
+        self.assertEqual(impact_saved.aai_agg, impact_streamed.aai_agg)
 
     def test_calc_insured_impact_no_deductible(self):
         """Test compute insured impact"""
@@ -654,6 +680,24 @@ class TestImpactCalc(unittest.TestCase):
         )
         np.testing.assert_array_equal(mat.toarray(), [[9.0, 20.0], [29.9, 39.5]])
         hazard.get_paa.assert_called_once_with(centr_idx, impf)
+
+    def test_apply_deductible_to_mat_clamps_at_zero(self):
+        """Deductibles cannot produce negative insured impact."""
+        hazard = create_autospec(HAZ)
+        hazard.get_paa.return_value = sparse.csr_matrix(
+            [[1.0, 0.0], [0.1, 1.0], [0.5, 1.0]]
+        )
+        mat = sparse.csr_matrix([[0.5, 0.0], [0.1, 0.75], [0.5, 0.25]])
+        deductible = np.array([1.0, 0.5])
+
+        result = ImpactCalc.apply_deductible_to_mat(
+            mat, deductible, hazard, np.ones(2), None
+        )
+
+        np.testing.assert_array_equal(
+            result.toarray(), [[0.0, 0.0], [0.0, 0.25], [0.0, 0.0]]
+        )
+        self.assertTrue(np.all(result.data >= 0.0))
 
     def test_stitch_risk_metrics(self):
         """Test computing risk metrics from an impact matrix generator"""
