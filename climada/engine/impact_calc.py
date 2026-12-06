@@ -545,7 +545,8 @@ class ImpactCalc:
     def apply_deductible_to_mat(mat, deductible, hazard, cent_idx, impf):
         """
         Apply a deductible per exposure point to an impact matrix at given
-        centroid points for given impact function.
+        centroid points for given impact function. The resulting insured impact
+        is bounded below by zero.
 
         All exposure points must have the same impact function. For different
         impact functions apply use this method repeatedly on the same impact
@@ -572,6 +573,7 @@ class ImpactCalc:
         """
         paa = hazard.get_paa(cent_idx, impf)
         mat -= paa.multiply(sparse.csr_matrix(deductible))
+        np.maximum(mat.data, 0.0, out=mat.data)
         mat.eliminate_zeros()
         return mat
 
