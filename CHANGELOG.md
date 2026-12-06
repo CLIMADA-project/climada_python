@@ -16,7 +16,7 @@ Code freeze date: YYYY-MM-DD
 
 ### Fixed
 
-- Bound deductible-adjusted insured impact at zero in `ImpactCalc.apply_deductible_to_mat`, so deductible-only calculations (no cover, or `ignore_cover=True`) no longer produce negative insured losses in `at_event`, `eai_exp`, and `aai_agg`
+- Bound deductible-adjusted insured impact at zero in `ImpactCalc.apply_deductible_to_mat`, so deductible-only calculations (no cover, or `ignore_cover=True`) no longer produce negative insured losses in `at_event`, `eai_exp`, and `aai_agg` [#1369](https://github.com/CLIMADA-project/climada_python/pull/1369)
 
 ### Deprecated
 
