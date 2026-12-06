@@ -16,6 +16,8 @@ Code freeze date: YYYY-MM-DD
 
 ### Fixed
 
+- Bound deductible-adjusted insured impact at zero in `ImpactCalc.apply_deductible_to_mat`, so deductible-only calculations (no cover, or `ignore_cover=True`) no longer produce negative insured losses in `at_event`, `eai_exp`, and `aai_agg`
+
 ### Deprecated
 
 ### Removed
