@@ -57,7 +57,7 @@ jobs:
       -
         name: Install dependencies
         run: |
-          uv sync --upgrade --group test
+          uv sync --upgrade --group test --no-dev
       -
         name: Run Unit Tests
         run: |
@@ -82,10 +82,6 @@ jobs:
     name: 'Core / Integration Test Pipeline'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
-    # NOTE: We use uv because we need 'uvx zenodo_get' to download the Zenodo data.
-    #       The dependencies could also be handled with pip. We install the latest
-    #       available package versions with 'uv sync --upgrade'
 
     steps:
       -
@@ -130,12 +126,7 @@ jobs:
       -
         name: Install dependencies
         run: |
-          uv sync --upgrade --group test
-      -
-        name: Check cfgrib
-        run: |
-          uv run -- python -m cfgrib selfcheck
-          uv run -- python -c "import xarray as xr; print(xr.backends.list_engines().keys())"
+          uv sync --upgrade --group test --no-dev
       -
         name: Restore testing data cache
         id: cache-testing-data
