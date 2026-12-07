@@ -129,9 +129,6 @@ If you have Python installed, Pip should be installed alongside it.
    * - `uv`_
      - ✅
      - ❌
-   * - `Pip`_
-     - ✅
-     - ❌
 
 We **highly recommend** `Mamba`_ or `Conda`_, as this supports **both** simple and advanced installations for both Core and Petals, and also installs a useful shell on **Windows**.
 The tool ``mamba`` (see :ref:`conda-instead-of-mamba`) is available in the installer `Miniforge`_:
@@ -285,39 +282,6 @@ These instructions will install the most recent stable version of CLIMADA withou
 
          uv run -w climada -w jupyterlab jupyter lab
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      #. Open the command line.
-         It usually makes sense to install CLIMADA in a new virtual environment (venv).
-         Choose a suitable ``path/to/climada_venv``, and create one there:
-
-         .. code-block:: shell
-
-            python -m venv path/to/climada_venv
-
-      #. Activate the virtual environment.
-
-         .. code-block:: shell
-
-            source path/to/climada_venv/bin/activate
-
-         You should see ``(climada_venv)`` at the beginning of your command line now.
-
-      #. Install CLIMADA into the venv.
-
-         .. code-block:: shell
-
-            pip install climada
-
-      .. note::
-
-         To deactivate the venv, simply execute
-
-         .. code-block:: shell
-
-            deactivate
-
 .. _install-advanced:
 
 ---------------------------------------------
@@ -432,28 +396,6 @@ The following steps depend on your choice of :ref:`package manager <install-mana
 
          .. note:: uv will automatically install the local package in editable mode.
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      #. Create a virtual environment in the repository folder and activate it:
-
-         .. code-block:: shell
-
-            python -m venv .venv
-            source .venv/bin/activate
-
-      #. Install CLIMADA into the environment:
-
-         .. code-block:: shell
-
-            python -m pip install -e ./
-
-         .. hint::
-
-            Using a path ``./`` (referring to the path you are currently located at) will instruct ``pip`` to install the local files instead of downloading the module from the internet.
-            The ``-e`` (for "editable") option further instructs ``pip`` to link to the source files instead of copying them during installation.
-            This means that any changes to the source files will have immediate effects in your environment, and re-installing the module is only required when the dependencies change.
-
 .. _devdeps:
 
 Install Developer Dependencies (Optional)
@@ -506,24 +448,6 @@ Installation works as follows:
 
          uv sync --group <group>
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      Activate the venv, and enter the workspace directory and then the CLIMADA repository as above.
-      Then, tell Pip to install the ``dev`` dependency group:
-
-      .. code-block:: shell
-
-         python -m pip install --group dev
-
-      .. note::
-
-         If your ``pip`` does not recognize the ``--group`` option, make sure you update to the latest version:
-
-         .. code-block:: shell
-
-            python -m pip install --upgrade pip
-
 pre-commit
 """"""""""
 
@@ -564,16 +488,6 @@ In order to use the hooks defined in ``.pre-commit-config.yaml``, you need to in
 
          pre-commit install
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      With the ``climada_venv`` activated, move to the repository and execute
-
-      .. code-block:: shell
-
-         python -m pip install pre-commit
-         pre-commit install
-
 make
 """"
 
@@ -604,11 +518,6 @@ For executing the pre-defined test scripts in exactly the same way as they are e
 
          .. tab-item:: uv
             :sync: uv
-
-            *tbd*
-
-         .. tab-item:: Pip
-            :sync: Pip
 
             *tbd*
 
@@ -655,11 +564,6 @@ The following steps depend on your choice of :ref:`package manager <install-mana
       :sync: uv
 
       *Petals currently cannot be installed from source with uv.*
-
-   .. tab-item:: Pip
-      :sync: Pip
-
-      *Petals currently cannot be installed from source with Pip.*
 
 ------------
 Code Editors
@@ -918,15 +822,6 @@ Simple Instructions
       No action required.
       If you have not `locked <https://docs.astral.sh/uv/guides/scripts/#locking-dependencies>`_ your script dependencies, uv will always use the latest version.
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      With the venv activated, upgrade CLIMADA:
-
-      .. code-block:: shell
-
-         python -m pip install --upgrade climada
-
 .. _update-climada-advanced:
 
 Advanced Instructions
@@ -966,15 +861,6 @@ Then, update the environment and reinstall the package:
       .. code-block:: shell
 
          uv sync
-
-   .. tab-item:: Pip
-      :sync: Pip
-
-      Activate the venv first.
-
-      .. code-block:: shell
-
-         python -m pip install -e ./
 
 
 .. _switch-branch:
@@ -1044,16 +930,6 @@ You might use CLIMADA in code that requires more packages than the ones readily 
 
       If you manage a downstream project, you can `add a new dependency <https://docs.astral.sh/uv/guides/projects/#managing-dependencies>`_.
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      Activate the venv.
-      Then use pip:
-
-      .. code-block:: shell
-
-         python -m pip install <package>
-
 .. _upgrade-packages:
 
 Upgrading Packages
@@ -1098,16 +974,6 @@ Occasionally, you might want to update packages and dependencies in your environ
 
             git restore uv.lock
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      Activate the venv.
-      Then use pip:
-
-      .. code-block:: shell
-
-         python -m pip install <package>
-
 Verifying Your Installation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -1139,18 +1005,6 @@ This is only available for :ref:`advanced setups <install-advanced>`!
          uv run -- make unit_test
          uv run -- make integ_test
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      Move into the CLIMADA repository, activate the venv and then execute the tests:
-
-      .. code-block:: shell
-
-         cd <path/to/workspace>/climada_python
-         source .venv/bin/activate
-         make unit_test
-         make integ_test
-
 Error: ``ModuleNotFoundError``
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -1169,13 +1023,6 @@ After **each** of the following steps, check if the problem is solved, and only 
          .. code-block:: shell
 
             mamba activate climada_env
-
-      .. tab-item:: Pip
-         :sync: Pip
-
-         .. code-block:: shell
-
-            source <path/to/venv>/bin/activate
 
 #. :ref:`Update the environment and CLIMADA <update-climada>`.
 
@@ -1209,18 +1056,6 @@ After **each** of the following steps, check if the problem is solved, and only 
          .. code-block:: shell
 
             uv sync --reinstall
-
-      .. tab-item:: Pip
-         :sync: Pip
-
-         The last course of action is to delete your venv.
-
-         .. code-block:: shell
-
-            deactivate
-            rm -r <path/to/venv>
-
-         Then repeat the :ref:`installation process <install-choice>`.
 
 #. Still no good?
    Please raise an `issue on GitHub <https://github.com/CLIMADA-project/climada_python/issues>`_ to get help.
