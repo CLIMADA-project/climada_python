@@ -131,7 +131,7 @@ If you have Python installed, Pip should be installed alongside it.
      - ❌
 
 We **highly recommend** `Mamba`_ or `Conda`_, as this supports **both** simple and advanced installations for both Core and Petals, and also installs a useful shell on **Windows**.
-The tool ``mamba`` (see :ref:`conda-instead-of-mamba`) is available in the installer `Miniforge`_:
+The tool ``mamba`` is available in the installer `Miniforge`_:
 
 .. tab-set::
    :sync-group: OS
@@ -157,6 +157,12 @@ The tool ``mamba`` (see :ref:`conda-instead-of-mamba`) is available in the insta
 
       * Download the Windows installer at the Install section from `Miniforge`_.
       * Execute the installer. This will install Mamba and provide the "Miniforge Prompt" program as a command line replacement.
+
+.. caution::
+
+   In theory, you could also use an `Anaconda <https://docs.anaconda.com/free/anaconda/>`_ or `Miniconda <https://docs.conda.io/projects/miniconda/en/latest/>`_ distribution and replace every ``mamba`` command in this guide with ``conda``.
+   In practice, however, using ``conda`` has resulted in many issues, mostly related to conflicting packages in the ``defaults`` and ``conda-forge`` channels.
+   We advise **against** using ``conda``.
 
 .. _python-versions:
 
@@ -1097,37 +1103,6 @@ Changing the logging level can be done in multiple ways:
      bar()
 
 All three approaches can also be combined.
-
-.. _conda-instead-of-mamba:
-
-Conda as Alternative to Mamba
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-We experienced several issues with the default ``conda`` package manager lately.
-This is likely due to the large dependency set of CLIMADA, which makes solving the environment a tedious task.
-We therefore switched to the more performant ``mamba`` and recommend using it.
-
-.. caution::
-
-   In theory, you could also use an `Anaconda <https://docs.anaconda.com/free/anaconda/>`_ or `Miniconda <https://docs.conda.io/projects/miniconda/en/latest/>`_ distribution and replace every ``mamba`` command in this guide with ``conda``.
-   In practice, however, ``conda`` is often unable to solve an environment that ``mamba`` solves without issues in few seconds.
-
-Error: ``operation not permitted``
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Conda might report a permission error on macOS Mojave.
-Carefully follow these instructions: https://github.com/conda/conda/issues/8440#issuecomment-481167572
-
-No ``impf_TC`` Column in ``GeoDataFrame``
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-This may happen when a demo file from CLIMADA was not updated after the change in the impact function naming pattern from ``if_`` to ``impf_`` when `CLIMADA v2.2.0 <https://github.com/CLIMADA-project/climada_python/releases/tag/v2.2.0>`_ was released.
-Execute
-
-.. code-block:: shell
-
-   mamba activate climada_env
-   python -c "import climada; climada.setup_climada_data(reload=True)"
 
 .. _install-glossary:
 
