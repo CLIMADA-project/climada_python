@@ -2,6 +2,55 @@
 Installation
 ============
 
+.. admonition:: TLDR
+   :collapsible: closed
+
+   .. tab-set::
+      :sync-group: pkg-manager
+
+      .. tab-item:: Mamba
+         :sync: Mamba
+
+         1. Install CLIMADA Core into your current environment:
+
+            .. code-block:: shell
+
+               mamba install climada
+
+         2. **Optional:** Install CLIMADA Petals:
+
+            .. code-block:: shell
+
+               mamba install climada-petals
+
+      .. tab-item:: uv
+         :sync: uv
+
+         You can `execute a script or program <https://docs.astral.sh/uv/guides/scripts/>`_ and include CLIMADA in the current environment like so:
+
+         .. code-block:: shell
+
+            uv run --with climada <script.py>
+
+         Start a JupyterLab session with CLIMADA installed by executing
+
+         .. code-block:: shell
+
+            uv run -w climada -w jupyterlab jupyter lab
+
+         For CLIMADA Petals, please use Mamba.
+
+      .. tab-item:: pip
+         :sync: pip
+
+         1. Install CLIMADA Core into your current environment:
+
+            .. code-block:: shell
+
+               pip install climada
+
+         For CLIMADA Petals, please use Mamba.
+
 The following sections will guide you through the installation of CLIMADA and its dependencies.
 
 .. attention::
