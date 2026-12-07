@@ -217,6 +217,29 @@ class Measure:
 
         return self._config is not None
 
+    def _apply_changes(
+        self, to_change: T, change_fun, change_type, enforce_copy: bool = True, **kwargs
+    ) -> T:
+        changed_exp = (
+            copy.deepcopy(to_change)
+            if enforce_copy and change_fun.__name__ != "identity_function"
+            else to_change
+        )
+        try:
+            return change_fun(changed_exp, **kwargs)
+        except TypeError as exc:
+            # Check if it's a missing argument error
+            if "missing" in str(exc) and "required positional argument" in str(exc):
+                raise TypeError(
+                    f"The function to apply to the {change_type} requires additional arguments\
+                    that were not provided.\n"
+                    f"Please check the function signature or the helper used and provide the\
+                    required arguments "
+                    f"via kwargs_{change_type}.\n"
+                    f"Original error: {exc}"
+                ) from exc
+            raise
+
     def apply_exposures_changes(
         self, exposures: Exposures, enforce_copy: bool = True, **kwargs
     ) -> Exposures:
@@ -255,25 +278,13 @@ class Measure:
         when no actual changes are expected or when in-place modification is desired.
         """
 
-        changed_exp = (
-            copy.deepcopy(exposures)
-            if enforce_copy and self.exposures_changes.__name__ != "identity_function"
-            else exposures
+        return self._apply_changes(
+            to_change=exposures,
+            change_fun=self.exposures_changes,
+            change_type="exposures",
+            enforce_copy=enforce_copy,
+            **kwargs,
         )
-        try:
-            return self.exposures_changes(changed_exp, **kwargs)
-        except TypeError as exc:
-            # Check if it's a missing argument error
-            if "missing" in str(exc) and "required positional argument" in str(exc):
-                raise TypeError(
-                    f"The function to apply to the exposures requires additional arguments\
-                    that were not provided.\n"
-                    f"Please check the function signature or the helper used and provide the\
-                    required arguments "
-                    "via kwargs_exposures.\n"
-                    f"Original error: {exc}"
-                ) from exc
-            raise
 
     def apply_impfset_changes(
         self, impfset: ImpactFuncSet, enforce_copy: bool = True, **kwargs
@@ -313,24 +324,13 @@ class Measure:
         desired.
         """
 
-        changed_impfset = (
-            copy.deepcopy(impfset)
-            if enforce_copy and self.impfset_changes.__name__ != "identity_function"
-            else impfset
+        return self._apply_changes(
+            to_change=impfset,
+            change_fun=self.impfset_changes,
+            change_type="impfset",
+            enforce_copy=enforce_copy,
+            **kwargs,
         )
-        try:
-            return self.impfset_changes(changed_impfset, **kwargs)
-        except TypeError as exc:
-            # Check if it's a missing argument error
-            if "missing" in str(exc) and "required positional argument" in str(exc):
-                raise TypeError(
-                    f"The function to apply to the impact function set requires\
-                    additional arguments that were not provided.\n"
-                    f"Please check the function signature or the helper used\
-                    and provide the required arguments via kwargs_impfset.\n"
-                    f"Original error: {exc}"
-                ) from exc
-            raise
 
     def apply_hazard_changes(
         self, hazard: Hazard, enforce_copy: bool = True, **kwargs
@@ -370,24 +370,13 @@ class Measure:
         desired.
         """
 
-        changed_hazard = (
-            copy.deepcopy(hazard)
-            if enforce_copy and self.hazard_changes.__name__ != "identity_function"
-            else hazard
+        return self._apply_changes(
+            to_change=hazard,
+            change_fun=self.hazard_changes,
+            change_type="hazard",
+            enforce_copy=enforce_copy,
+            **kwargs,
         )
-        try:
-            return self.hazard_changes(changed_hazard, **kwargs)
-        except TypeError as exc:
-            # Check if it's a missing argument error
-            if "missing" in str(exc) and "required positional argument" in str(exc):
-                raise TypeError(
-                    f"The function to apply to the hazard requires\
-                    additional arguments that were not provided.\n"
-                    f"Please check the function signature or the helper used\
-                    and provide the required arguments via kwargs_hazard.\n"
-                    f"Original error: {exc}"
-                ) from exc
-            raise
 
     def apply(
         self,
