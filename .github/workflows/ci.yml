@@ -47,21 +47,21 @@ jobs:
         with:
           packages: make
       -
-        name: Install Python
-        uses: actions/setup-python@v6
+        name: Install uv
+        uses:  astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: 'pip' # caching pip dependencies
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          prune-cache: true
+          cache-suffix: unittest
       -
         name: Install dependencies
         run: |
-          pip install --upgrade pip
-          pip install -e ./
-          pip install --group test
+          uv sync --upgrade --group test
       -
         name: Run Unit Tests
         run: |
-          make unit_test
+          uv run -- make unit_test
       -
         name: Upload Test Results
         if: (!cancelled())
@@ -121,10 +121,11 @@ jobs:
           packages: make
       -
         name: Install uv
-        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        uses:  astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
+          prune-cache: true
           cache-suffix: integrationtest
       -
         name: Install dependencies
