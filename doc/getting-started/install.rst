@@ -8,8 +8,8 @@ Installation
    .. tab-set::
       :sync-group: pkg-manager
 
-      .. tab-item:: Mamba
-         :sync: Mamba
+      .. tab-item:: mamba
+         :sync: mamba
 
          1. Install CLIMADA Core into your current environment:
 
@@ -188,8 +188,8 @@ These instructions will install the most recent stable version of CLIMADA withou
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       #. Open the command line.
          Create a new Conda environment with CLIMADA by executing
@@ -229,8 +229,8 @@ These instructions will install the most recent stable version of CLIMADA withou
             On Windows, installing ``climada-petals`` with Conda/Mamba may be prohibited as it takes forever to resolve the dependency tree.
             In these cases, `Pixi`_ is often the only reliable fallback.
 
-   .. tab-item:: Pixi
-      :sync: Pixi
+   .. tab-item:: pixi
+      :sync: pixi
 
       As an alternative to mamba `Pixi`_ can be used to install climada from conda-forge.
       Pixi is a modern package manager, based on Conda, that offers much faster dependency resolution.
@@ -329,8 +329,8 @@ The following steps depend on your choice of :ref:`package manager <install-mana
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       .. warning::
 
@@ -427,8 +427,8 @@ Installation works as follows:
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       With the ``climada_env`` activated, enter the workspace directory and then the CLIMADA repository as above.
       Then, tell Pip to install the ``dev`` dependency group:
@@ -460,8 +460,8 @@ In order to use the hooks defined in ``.pre-commit-config.yaml``, you need to in
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       With the ``climada_env`` activated, move to the repository and execute
 
@@ -509,8 +509,8 @@ For executing the pre-defined test scripts in exactly the same way as they are e
       .. tab-set::
          :sync-group: pkg-manager
 
-         .. tab-item:: Mamba
-            :sync: Mamba
+         .. tab-item:: mamba
+            :sync: mamba
 
             .. code-block:: shell
 
@@ -544,8 +544,8 @@ The following steps depend on your choice of :ref:`package manager <install-mana
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       #. Update the Conda environment with the specifications from Petals and activate it:
 
@@ -575,8 +575,8 @@ JupyterLab
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       #. Install JupyterLab into the Conda environment:
 
@@ -803,8 +803,8 @@ Simple Instructions
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       .. code-block:: shell
 
@@ -839,8 +839,8 @@ Then, update the environment and reinstall the package:
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       .. code-block:: shell
 
@@ -895,8 +895,8 @@ You might use CLIMADA in code that requires more packages than the ones readily 
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       **Prefer installing these packages via Conda**, and only rely on ``pip`` if that fails.
       The default channels of Conda sometimes contain outdated versions.
@@ -940,8 +940,8 @@ Occasionally, you might want to update packages and dependencies in your environ
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       Use ``mamba update``:
 
@@ -983,8 +983,8 @@ This is only available for :ref:`advanced setups <install-advanced>`!
 .. tab-set::
    :sync-group: pkg-manager
 
-   .. tab-item:: Mamba
-      :sync: Mamba
+   .. tab-item:: mamba
+      :sync: mamba
 
       Move into the CLIMADA repository, activate the environment and then execute the tests:
 
@@ -1017,8 +1017,8 @@ After **each** of the following steps, check if the problem is solved, and only 
    .. tab-set::
       :sync-group: pkg-manager
 
-      .. tab-item:: Mamba
-         :sync: Mamba
+      .. tab-item:: mamba
+         :sync: mamba
 
          .. code-block:: shell
 
@@ -1036,8 +1036,8 @@ After **each** of the following steps, check if the problem is solved, and only 
    .. tab-set::
       :sync-group: pkg-manager
 
-      .. tab-item:: Mamba
-         :sync: Mamba
+      .. tab-item:: mamba
+         :sync: mamba
 
          The last course of action is to delete your CLIMADA environment.
 
