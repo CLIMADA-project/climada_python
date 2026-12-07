@@ -608,22 +608,6 @@ JupyterLab
 
          uv run --with jupyterlab jupyter lab
 
-   .. tab-item:: Pip
-      :sync: Pip
-
-      #. When inside the CLIMADA repository folder, activate the venv and install JupyterLab:
-
-         .. code-block:: shell
-
-            source ./venv/bin/activate
-            python -m pip install jupyterlab
-
-      #. Start JupyterLab:
-
-         .. code-block:: shell
-
-            jupyter lab
-
 Visual Studio Code (VSCode)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
