@@ -377,7 +377,7 @@ class CalcRiskMetricsPoints:
             ]
         ].copy()
         aai_per_group_df = eai_pres_groups.groupby(
-            [SNAP_ID_NAME, MEASURE_COL_NAME, DATE_COL_NAME],
+            [SNAP_ID_NAME, MEASURE_COL_NAME, DATE_COL_NAME, GROUP_COL_NAME],
             as_index=False,
             observed=True,
         ).agg({RISK_COL_NAME: "sum"})
