@@ -29,7 +29,6 @@ dependencies = [
     "contextily",
     "dask",
     "deprecation",
-    "fiona",
     "gdal",
     "geopandas",
     "h5py",
