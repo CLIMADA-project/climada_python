@@ -24,7 +24,7 @@ import json
 import logging
 import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from os.path import commonprefix
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
@@ -582,7 +582,9 @@ class Client:
         path_as_str = str(local_path.absolute())
         try:
             dlf = Download.create(
-                url=remote_url, path=path_as_str, startdownload=datetime.utcnow()
+                url=remote_url,
+                path=path_as_str,
+                startdownload=datetime.now(UTC).replace(tzinfo=None),
             )
         except IntegrityError as ierr:
             dlf = Download.get(
@@ -601,7 +603,7 @@ class Client:
             return dlf
         try:
             self._download(url=remote_url, path=local_path, replace=True)
-            dlf.enddownload = datetime.utcnow()
+            dlf.enddownload = datetime.now(UTC).replace(tzinfo=None)
             dlf.save()
         except Exception:
             dlf.delete_instance()

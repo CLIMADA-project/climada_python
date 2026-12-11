@@ -104,12 +104,13 @@ def download_icon_grib(
                 download_file(url + file_name_i, download_dir=download_dir)
             except DownloadException as err:
                 err_msg = ""
-                if run_datetime > (dt.datetime.utcnow() - dt.timedelta(hours=6)):
+                now = dt.datetime.now(dt.UTC).replace(tzinfo=None)
+                if run_datetime > (now - dt.timedelta(hours=6)):
                     err_msg += (
                         f"Forecast file {file_name_i} might not yet be available "
                         f"on {url}. Wait a few hours. "
                     )
-                elif run_datetime < (dt.datetime.utcnow() - dt.timedelta(hours=24)):
+                elif run_datetime < (now - dt.timedelta(hours=24)):
                     err_msg += (
                         f"Forecast file {file_name_i} might no longer be available "
                         f"on {url}. Files are only openly available for 24 hours. "
