@@ -682,7 +682,7 @@ class TestImpactCalc(unittest.TestCase):
 
     def test_single_exp_zero_mdr(self):
         """Test for case where exposure has a single value and MDR or fraction contains zeros"""
-        centroids = Centroids.from_lat_lon([-26.16], [28.20])
+        centroids = Centroids([-26.16], [28.20])
         haz = Hazard(
             intensity=sparse.csr_matrix(np.array([[31.5], [19.0]])),
             event_id=np.arange(2),
