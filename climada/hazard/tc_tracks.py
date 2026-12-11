@@ -2909,11 +2909,11 @@ def _read_ibtracs_csv_single(file_name):
 
     datetimes = list()
     for time in dfr["isotime"].values:
-        year = np.fix(time / 1e6)
+        year = np.trunc(time / 1e6)
         time = time - year * 1e6
-        month = np.fix(time / 1e4)
+        month = np.trunc(time / 1e4)
         time = time - month * 1e4
-        day = np.fix(time / 1e2)
+        day = np.trunc(time / 1e2)
         hour = time - day * 1e2
         datetimes.append(dt.datetime(int(year), int(month), int(day), int(hour)))
 
