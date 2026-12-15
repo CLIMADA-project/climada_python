@@ -36,6 +36,7 @@ import numpy as np
 import pandas as pd
 from bayes_opt import BayesianOptimization, Events, ScreenLogger, UtilityFunction
 from bayes_opt.target_space import TargetSpace
+from bayes_opt.util import NotUniqueError
 
 from .base import Input, Optimizer, Output, OutputEvaluator
 
@@ -677,7 +678,7 @@ class BayesianOptimizer(Optimizer):
 
     verbose: int = 0
     random_state: InitVar[int] = 1
-    allow_duplicate_points: InitVar[bool] = True
+    allow_duplicate_points: InitVar[bool] = False
     bayes_opt_kwds: InitVar[Optional[Mapping[str, Any]]] = None
 
     def __post_init__(self, random_state, allow_duplicate_points, bayes_opt_kwds):
@@ -756,6 +757,14 @@ class BayesianOptimizer(Optimizer):
                 self.optimizer.maximize(**controller.optimizer_params(), **opt_kwargs)
             except StopEarly:
                 # Start a new iteration
+                continue
+            except NotUniqueError:
+                # Maybe start a new iteration
+                try:
+                    self.optimizer.dispatch(Events.OPTIMIZATION_END)
+                except StopIteration:
+                    # Exit the loop
+                    break
                 continue
             except StopIteration:
                 # Exit the loop
