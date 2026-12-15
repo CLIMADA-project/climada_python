@@ -8,7 +8,8 @@ version = "6.2.1-dev"
 description = "Framework for climate risk assessment and adaptation option appraisal"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
-license = { text = "GNU General Public License v3 (GPLv3)" }
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "AUTHORS.md"]
 authors = [
     { name = "ETH", email = "climada-info@sympa.ethz.ch" }
 ]
