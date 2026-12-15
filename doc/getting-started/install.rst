@@ -288,6 +288,8 @@ These instructions will install the most recent stable version of CLIMADA withou
 
          uv run -w climada -w jupyterlab jupyter lab
 
+.. hint:: For updating CLIMADA, please refer to the :ref:`FAQ <update-climada>`.
+
 .. _install-advanced:
 
 ---------------------------------------------
@@ -401,6 +403,8 @@ The following steps depend on your choice of :ref:`package manager <install-mana
             uv sync
 
          .. note:: uv will automatically install the local package in editable mode.
+
+.. hint:: For updating CLIMADA, please refer to the :ref:`FAQ <update-climada-advanced>`.
 
 .. _devdeps:
 
