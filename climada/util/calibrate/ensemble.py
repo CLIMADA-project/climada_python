@@ -668,6 +668,29 @@ class AverageEnsembleOptimizer(EnsembleOptimizer):
 
 
 @dataclass
+class LeaveOneOutAverageEnsembleOptimizer(EnsembleOptimizer):
+    def __post_init__(self):
+        """Create the samples"""
+        # Find out number of samples
+        notna_idx = np.argwhere(self.input.data.notna().to_numpy())
+        num_notna = notna_idx.shape[0]
+
+        # Create samples
+        self.samples = [np.delete(notna_idx, idx, axis=0) for idx in range(num_notna)]
+
+    def input_from_sample(self, sample: list[tuple[int, int]]):
+        """Shallow-copy the input and update the data"""
+        inp = copy(self.input)  # NOTE: Shallow copy!
+
+        # Sampling
+        inp.data = sample_data(inp.data, sample)
+        if inp.data_weights is not None:
+            inp.data_weights = sample_weights(inp.data_weights, sample)
+
+        return inp
+
+
+@dataclass
 class TragedyEnsembleOptimizer(EnsembleOptimizer):
     """An optimizer for the "ensemble of tragedies".
 
