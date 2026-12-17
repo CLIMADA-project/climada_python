@@ -27,4 +27,5 @@ If you are interested in contributing to CLIMADA, we recommand you to start with
    Writing tests for your code <Guide_Testing>
    Using fixtures for writing tests <Guide_test_fixtures>
    Guide_Review
+   dependency-management
    Authors <../misc/AUTHORS>
