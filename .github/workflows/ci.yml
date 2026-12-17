@@ -21,6 +21,7 @@ defaults:
 env:
   CLIMADA_DATA_DOI: 10.5281/zenodo.20595842
   PYTHON_VERSION: "3.12"
+  UV_NO_SYNC: 1  # Avoid auto sync whenever uv is executed
 
 jobs:
 
