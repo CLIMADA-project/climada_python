@@ -557,7 +557,9 @@ class TestReduce:
 
         # Check that attributes where reduced correctly
         attr_str = f"quantile_{q}" if attr == "quantile" else attr
-        npt.assert_array_equal(haz_fcst_reduced.lead_time, [np.timedelta64("NaT")])
+        npt.assert_array_equal(
+            haz_fcst_reduced.lead_time, [np.timedelta64("NaT", "ns")]
+        )
         npt.assert_array_equal(haz_fcst_reduced.member, [-1])
         npt.assert_array_equal(haz_fcst_reduced.event_name, [attr_str])
         npt.assert_array_equal(haz_fcst_reduced.event_id, [1])
@@ -652,7 +654,8 @@ class TestReduce:
         if dim == "lead_time":
             unique_rdim = [1, 2]
             npt.assert_array_equal(
-                haz_fc_reduced.lead_time, [np.timedelta64("NaT"), np.timedelta64("NaT")]
+                haz_fc_reduced.lead_time,
+                [np.timedelta64("NaT", "ns"), np.timedelta64("NaT", "ns")],
             )
             npt.assert_array_equal(haz_fc_reduced.member, unique_rdim)
         else:
