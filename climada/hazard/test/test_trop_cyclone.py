@@ -173,7 +173,7 @@ class TestReader(unittest.TestCase):
     def test_cross_antimeridian(self):
         # Two locations on the island Taveuni (Fiji), one west and one east of 180° longitude.
         # We list the second point twice, with different lon-normalization:
-        cen = Centroids.from_lat_lon([-16.95, -16.8, -16.8], [179.9, 180.1, -179.9])
+        cen = Centroids(lat=[-16.95, -16.8, -16.8], lon=[179.9, 180.1, -179.9])
         cen.set_dist_coast(precomputed=True)
 
         # Cyclone YASA (2020) passed directly over Fiji

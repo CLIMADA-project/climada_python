@@ -135,7 +135,9 @@ class ForecastMixin:
             The event_name given to the reduced data.
         """
         reduced_attrs = {
-            "lead_time": self._unique_or_default("lead_time", [np.timedelta64("NaT")]),
+            "lead_time": self._unique_or_default(
+                "lead_time", [np.timedelta64("NaT", "ns")]
+            ),
             "member": self._unique_or_default("member", [-1]),
             "event_id": self._unique_or_default("event_id", [1]),
             "event_name": self._unique_or_default("event_name", [event_name]),

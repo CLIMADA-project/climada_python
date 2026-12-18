@@ -46,7 +46,7 @@ def hazard():
     """Create a dummy hazard instance"""
     lat = [1, 2]
     lon = [0, 1]
-    centroids = Centroids.from_lat_lon(lat=lat, lon=lon)
+    centroids = Centroids(lat=lat, lon=lon)
     event_id = np.array([1, 3, 10])
     intensity = csr_matrix([[1, 0.1], [2, 0.2], [3, 2]])
     return Hazard(

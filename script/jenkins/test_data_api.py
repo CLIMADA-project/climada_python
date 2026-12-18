@@ -35,10 +35,7 @@ from climada.util.dwd_icon_loader import (
     download_icon_grib,
 )
 from climada.util.files_handler import download_file, download_ftp
-from climada.util.finance import (
-    WORLD_BANK_INC_GRP,
-    download_world_bank_indicator,
-)
+from climada.util.finance import WORLD_BANK_INC_GRP, download_world_bank_indicator
 
 
 class TestDataAvail(unittest.TestCase):
@@ -80,7 +77,9 @@ class TestDataAvail(unittest.TestCase):
 
     def test_icon_eu_forecast_download(self):
         """Test availability of DWD icon forecast."""
-        run_datetime = dt.datetime.utcnow() - dt.timedelta(hours=5)
+        run_datetime = dt.datetime.now(dt.UTC).replace(tzinfo=None) - dt.timedelta(
+            hours=5
+        )
         run_datetime = run_datetime.replace(
             hour=run_datetime.hour // 12 * 12, minute=0, second=0, microsecond=0
         )
@@ -91,7 +90,9 @@ class TestDataAvail(unittest.TestCase):
 
     def test_icon_d2_forecast_download(self):
         """Test availability of DWD icon forecast."""
-        run_datetime = dt.datetime.utcnow() - dt.timedelta(hours=5)
+        run_datetime = dt.datetime.now(dt.UTC).replace(tzinfo=None) - dt.timedelta(
+            hours=5
+        )
         run_datetime = run_datetime.replace(
             hour=run_datetime.hour // 12 * 12, minute=0, second=0, microsecond=0
         )
