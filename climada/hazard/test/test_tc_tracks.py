@@ -19,8 +19,10 @@ with CLIMADA. If not, see <https://www.gnu.org/licenses/>.
 Test tc_tracks module.
 """
 
+import tempfile
 import unittest
 from datetime import datetime as dt
+from pathlib import Path
 
 import cftime
 import geopandas as gpd
@@ -630,6 +632,40 @@ class TestIO(unittest.TestCase):
             TEST_TRACK_CHAZ, ensemble_nums=[0, 2]
         )
         self.assertEqual(len(tc_track.data), 9)
+
+    def test_from_simulations_chaz_pressure_lon_convention(self):
+        """The estimated central pressure must not depend on the longitude
+        convention: CHAZ stores longitudes in 0-360, the fit expects -180-180 (#1371)"""
+        lat = wind = None
+        pres = {}
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            for name, lon_west in [("neg", -80.0), ("pos", 280.0)]:
+                with xr.open_dataset(TEST_TRACK_CHAZ) as chaz_ds:
+                    chaz_ds = chaz_ds.load()
+                with xr.set_options(keep_attrs=True):
+                    chaz_ds["longitude"] = chaz_ds["longitude"] * 0 + lon_west
+                path = Path(tmp_dir) / f"chaz_{name}.nc"
+                chaz_ds.to_netcdf(path)
+                tracks = tc.TCTracks.from_simulations_chaz(path)
+                self.assertGreater(len(tracks.data), 0)
+                pres[name] = np.concatenate(
+                    [trk["central_pressure"].values for trk in tracks.data]
+                )
+                if name == "pos":
+                    # stored longitudes are not modified
+                    np.testing.assert_array_equal(
+                        np.concatenate([trk["lon"].values for trk in tracks.data]),
+                        280.0,
+                    )
+                    lat = np.concatenate([trk["lat"].values for trk in tracks.data])
+                    wind = np.concatenate(
+                        [trk["max_sustained_wind"].values for trk in tracks.data]
+                    )
+        expected = tc._estimate_pressure(
+            np.full(lat.shape, -1.0), lat, np.full(lat.shape, -80.0), wind
+        )
+        np.testing.assert_allclose(pres["pos"], pres["neg"])
+        np.testing.assert_allclose(pres["pos"], expected)
 
     def test_from_simulations_storm(self):
         """Test reading NetCDF output from STORM simulations"""

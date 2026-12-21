@@ -1349,11 +1349,12 @@ class TCTracks:
                     chaz_ds = chaz_ds.sel(id=valid_st)
 
                 # estimate central pressure from location and max wind
+                # (CHAZ longitudes are in 0-360, convert them to -180 - 180 as for FAST)
                 chaz_ds["pres"] = xr.full_like(chaz_ds["Mwspd"], -1, dtype=float)
                 chaz_ds["pres"][:] = _estimate_pressure(
                     chaz_ds["pres"],
                     chaz_ds["latitude"],
-                    chaz_ds["longitude"],
+                    ((chaz_ds["longitude"] + 180) % 360) - 180,
                     chaz_ds["Mwspd"],
                 )
 
