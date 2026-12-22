@@ -39,3 +39,4 @@
 * Dahyann Araya
 * Giovanni Cozzolongo
 * Thomas Struys
+* Kevin Rajan

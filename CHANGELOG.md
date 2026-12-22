@@ -16,6 +16,8 @@ Code freeze date: YYYY-MM-DD
 
 ### Fixed
 
+- `TCTracks.from_simulations_chaz` converts the CHAZ longitudes from 0-360 to -180-180 before estimating the central pressure, as `TCTracks.from_FAST` does. Before, the estimate was 12.73 hPa too low at every track point with a longitude between 180 and 360, which includes the whole North Atlantic and eastern Pacific, and the modelled winds of these storms were too high [#1371](https://github.com/CLIMADA-project/climada_python/issues/1371).
+
 ### Deprecated
 
 ### Removed
