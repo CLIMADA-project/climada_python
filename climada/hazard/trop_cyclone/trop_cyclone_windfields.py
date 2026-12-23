@@ -1237,8 +1237,11 @@ def _compute_windfields(
         vtrans_norm_bc = np.broadcast_to(
             si_track["vtrans_norm"].values[:, None], d_centr.shape
         )
-        v_ang_norm[mask_centr_close] -= (
-            vtrans_norm_bc[mask_centr_close] * v_trans_corr[mask_centr_close]
+        # A negative residual would reverse the circulation near the eye.
+        v_ang_norm[mask_centr_close] = np.maximum(
+            0.0,
+            v_ang_norm[mask_centr_close]
+            - vtrans_norm_bc[mask_centr_close] * v_trans_corr[mask_centr_close],
         )
 
     # vectorial angular velocity
