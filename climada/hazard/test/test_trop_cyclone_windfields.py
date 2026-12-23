@@ -9,8 +9,10 @@ from climada.hazard.trop_cyclone.trop_cyclone_windfields import (
     H_TO_S,
     KM_TO_M,
     MBAR_TO_PA,
+    MODEL_VANG,
     _B_holland_1980,
     _bs_holland_2008,
+    _compute_windfields,
     _stat_er_2011,
     _stat_holland_1980,
     _stat_holland_2010,
@@ -25,6 +27,34 @@ from climada.util import ureg
 
 class TestWindfieldHelpers(unittest.TestCase):
     """Test helper functions of TC wind field model"""
+
+    def test_holland_circulation(self):
+        """Fast translation must not reverse the tangential wind near the eye."""
+        track = xr.Dataset(
+            {
+                "lon": ("time", [-75.0, -75.0]),
+                "time_step": ("time", [1.0, 1.0]),
+                "central_pressure": ("time", [1004.0, 1004.0]),
+                "environmental_pressure": ("time", [1010.0, 1010.0]),
+                "max_sustained_wind": ("time", [30.0, 30.0]),
+                "radius_max_wind": ("time", [40.0, 40.0]),
+            },
+            attrs={"central_pressure_unit": "mb", "max_sustained_wind_unit": "kn"},
+        )
+        for sign in (1, -1):
+            # Move north at about 25 knots. Sample west and east of the eye.
+            lat = sign * 40.0
+            track["lat"] = ("time", [lat - 0.4164, lat])
+            points = np.array([[lat, -75.3], [lat, -74.7], [lat, -76.2], [lat, -73.8]])
+            for model in ("H08", "H10"):
+                with self.subTest(model=model, hemisphere=sign):
+                    si_track = tctrack_to_si(track)
+                    wind, _ = _compute_windfields(si_track, points, MODEL_VANG[model])
+                    # Inside the RMW, translation exceeds the local profile here.
+                    for vector in wind[1, :2]:
+                        np.testing.assert_allclose(vector, si_track["vtrans"].values[1])
+                    # Farther out the vortex still rotates in the expected direction.
+                    self.assertGreater(sign * (wind[1, 3, 0] - wind[1, 2, 0]), 0)
 
     def test_get_close_centroids_pass(self):
         """Test get_close_centroids function."""

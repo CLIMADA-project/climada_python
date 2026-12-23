@@ -16,6 +16,8 @@ Code freeze date: YYYY-MM-DD
 
 ### Fixed
 
+- Prevent reversed circulation in H08 and H10 wind fields when the local wind profile is weaker than the damped translation speed.
+
 ### Deprecated
 
 ### Removed
