@@ -16,6 +16,8 @@ Code freeze date: YYYY-MM-DD
 
 ### Fixed
 
+- Reject duplicate centroid coordinate pairs in `TropCyclone.from_tracks` to prevent invalid hazard intensity matrices (#1093).
+
 ### Deprecated
 
 ### Removed
