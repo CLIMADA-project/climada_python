@@ -179,8 +179,8 @@ class TropCyclone(Hazard):
         tracks : climada.hazard.TCTracks
             Tracks of storm events.
         centroids : Centroids, optional
-            Centroids where to model TC. Default: global centroids at 360 arc-seconds
-            resolution.
+            Centroids where to model TC. Coordinate pairs must be unique. Default: global
+            centroids at 360 arc-seconds resolution.
         pool : pathos.pool, optional
             Pool that will be used for parallel computation of wind fields. Default:
             None
@@ -283,6 +283,11 @@ class TropCyclone(Hazard):
         -------
         TropCyclone
         """
+        if np.unique(centroids.coord, axis=0).shape[0] != centroids.size:
+            raise ValueError(
+                "TropCyclone.from_tracks requires unique coordinate pairs."
+            )
+
         num_tracks = tracks.size
 
         if ignore_distance_to_coast:
