@@ -226,9 +226,8 @@ def _aggregate_impact_mat(imp_pnt, gdf_pnt, agg_met):
 
     """
 
-    col_geom = gdf_pnt.index.get_level_values(level=0)
-    # Converts string multi-index level 0 to integer index
-    col_geom = np.sort(np.unique(col_geom, return_inverse=True)[1])
+    # Number the geometries in their order of appearance in gdf_pnt (index level 0)
+    col_geom = pd.factorize(gdf_pnt.index.get_level_values(level=0))[0]
     row_pnt = np.arange(len(col_geom))
 
     if agg_met is AggMethod.SUM:
@@ -562,7 +561,9 @@ def gdf_to_pnts(gdf, res, to_meters):
             pd.concat([gdf_pnt, _poly_to_pnts(gdf[poly_mask], res, to_meters)])
         )
 
-    return gdf_pnt
+    # Points, lines and polygons were collected separately: restore the order of gdf
+    row_geom = gdf.index.unique().get_indexer(gdf_pnt.index.get_level_values(level=0))
+    return gdf_pnt.iloc[np.argsort(row_geom, kind="stable")]
 
 
 def gdf_to_grid(gdf, grid):

@@ -64,9 +64,9 @@ class TestGeomImpactCalcs(unittest.TestCase):
                 135031.5217457,
                 387550.35813156,
                 352213.16031506,
-                480603.19106997,
-                203634.46630402,
-                232114.3335491,
+                698717.72606834,
+                193035.20708244,
+                24599.05777232,
             ]
         )
         check_impact(self, imp1, HAZ, EXP_POLY, aai_agg, eai_exp)
@@ -142,9 +142,9 @@ class TestGeomImpactCalcs(unittest.TestCase):
                 135412.73610909,
                 410197.10023667,
                 433400.62668497,
-                521005.95549878,
-                254979.4396249,
-                212421.12303947,
+                799352.21149704,
+                164116.23905202,
+                24938.0676141,
             ]
         )
         check_impact(self, imp4, HAZ, EXP_POLY, aai_agg4, eai_exp4)
@@ -172,9 +172,9 @@ class TestGeomImpactCalcs(unittest.TestCase):
                 5.28426336,
                 14.25330336,
                 37.29091663,
-                14.05986724,
-                6.88087542,
-                19.2545918,
+                21.57131959,
+                12.12446247,
+                6.4995524,
             ]
         )
         check_impact(self, imp5, HAZ, EXP_POLY, aai_agg5, eai_exp5)
@@ -218,9 +218,9 @@ class TestGeomImpactCalcs(unittest.TestCase):
                 27446.46387061,
                 45468.03772305,
                 130145.29903078,
-                54861.60197959,
-                26849.17587226,
-                40558.59779586,
+                84171.28903387,
+                28953.21638482,
+                9144.87022902,
             ]
         )
         check_impact(self, imp7, HAZ, EXP_POLY, aai_agg7, eai_exp7)
