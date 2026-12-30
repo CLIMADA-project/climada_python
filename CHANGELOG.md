@@ -16,6 +16,8 @@ Code freeze date: YYYY-MM-DD
 
 ### Fixed
 
+- `climada.util.lines_polys_handler`: `calc_geom_impact`, `calc_grid_impact` and `impact_pnt_agg` no longer assign impacts to the wrong geometries if points, lines and polygons are mixed or if the exposures index is not sorted. The results now follow the order of the exposures.
+
 ### Deprecated
 
 ### Removed

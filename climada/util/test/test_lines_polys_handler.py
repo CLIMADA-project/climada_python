@@ -26,6 +26,7 @@ from unittest.mock import DEFAULT, patch
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+from scipy import sparse
 from shapely.geometry import LineString, Point
 
 import climada.util.coordinates as u_coord
@@ -591,302 +592,72 @@ class TestGeomImpactCalcs(unittest.TestCase):
         check_impact(self, imp2, HAZ, EXP_POINT, aai_agg2, imp22.eai_exp)
 
     def test_calc_geom_impact_mixed(self):
-        """test calc_geom_impact() with a mixed exp (points, lines and polygons)"""
-        # mixed exposures
-        gdf_mix = pd.concat([GDF_LINE, GDF_POLY, GDF_POINT]).reset_index(drop=True)
-        exp_mix = Exposures(gdf_mix)
-
-        imp1 = u_lp.calc_geom_impact(
-            exp_mix,
-            IMPF_SET,
-            HAZ,
-            res=0.05,
-            to_meters=False,
-            disagg_met=u_lp.DisaggMethod.DIV,
-            disagg_val=None,
-            agg_met=u_lp.AggMethod.SUM,
-        )
-        aai_agg1 = 2354303.3196003754
-        eai_exp1 = np.array(
-            [
-                1.73069928e-04,
-                8.80741357e-04,
-                1.77657635e-01,
-                1.06413744e-02,
-                1.15405492e-02,
-                3.40097761e-02,
-                8.91658032e-03,
-                4.19735141e-02,
-                1.27160538e-02,
-                2.43849980e-01,
-                2.32808488e-02,
-                5.47043065e-03,
-                5.44984095e-03,
-                5.80779958e-03,
-                1.06361040e-01,
-                4.67335812e-02,
-                9.93703142e-02,
-                8.48207692e-03,
-                2.95633263e-02,
-                1.30223646e-01,
-                3.84600393e-01,
-                2.05709279e-02,
-                1.39919480e-01,
-                1.61239410e-02,
-                4.46991386e-02,
-                1.30045513e-02,
-                1.30045513e-02,
-                6.91177788e-04,
-                1.61063727e04,
-                1.07420484e04,
-                1.44746070e04,
-                7.18796281e04,
-                2.58806206e04,
-                2.01316315e05,
-                1.76071458e05,
-                3.92482129e05,
-                2.90364327e05,
-                9.05399356e05,
-                1.94728210e05,
-                5.11729689e04,
-                2.84224294e02,
-                2.45938137e02,
-                1.90644327e02,
-                1.73925079e02,
-                1.76091839e02,
-                4.43054173e02,
-                4.41378151e02,
-                4.74316805e02,
-                4.83873464e02,
-                2.59001795e02,
-                2.48200400e02,
-                2.62995792e02,
-            ]
-        )
-        check_impact(self, imp1, HAZ, exp_mix, aai_agg1, eai_exp1)
-
-        imp2 = u_lp.calc_geom_impact(
-            exp_mix,
-            IMPF_SET,
-            HAZ,
-            res=5000,
-            to_meters=True,
-            disagg_met=u_lp.DisaggMethod.FIX,
-            disagg_val=None,
-            agg_met=u_lp.AggMethod.SUM,
-        )
-        aai_agg2 = 321653479.4607434
-        eai_exp2 = np.array(
-            [
-                1.73069928e-04,
-                8.80741357e-04,
-                2.17736979e-01,
-                6.48243461e-02,
-                2.67262620e-02,
-                3.55078893e-01,
-                8.14081011e-02,
-                4.36578022e-01,
-                1.02605091e-01,
-                3.45121722e-01,
-                1.62144669e-01,
-                1.45008544e-01,
-                2.32808488e-02,
-                2.73521532e-02,
-                9.51399554e-02,
-                2.25921717e-01,
-                6.90427531e-01,
-                5.29133033e-03,
-                2.72705887e-03,
-                8.48207692e-03,
-                2.10403881e00,
-                1.33011693e-03,
-                3.14644100e-01,
-                7.72573773e-02,
-                5.48322256e-03,
-                1.61239410e-02,
-                2.68194832e-01,
-                7.80273077e-02,
-                1.48411299e06,
-                1.09137411e06,
-                1.62477251e06,
-                1.43455724e07,
-                2.94783633e06,
-                1.06950486e07,
-                3.17592949e07,
-                4.58152749e07,
-                3.94173129e07,
-                1.48016265e08,
-                1.87811203e07,
-                5.41509882e06,
-                1.24792652e04,
-                1.20008305e04,
-                1.43296472e04,
-                3.15280802e04,
-                3.32644558e04,
-                3.19325625e04,
-                3.11256252e04,
-                3.20372742e04,
-                1.67623417e04,
-                1.64528393e04,
-                1.47050883e04,
-                1.37721978e04,
-            ]
-        )
-        check_impact(self, imp2, HAZ, exp_mix, aai_agg2, eai_exp2)
-
+        """A mixed exposure gives the same impact per geometry as its parts"""
         # Check non-default impact function id
         impfdouble = copy.deepcopy(IMPF2)
         impfdouble.mdd *= 2
-        impf_set = ImpactFuncSet([IMPF, impfdouble])
-        imp3 = u_lp.calc_geom_impact(
-            exp_mix,
-            impf_set,
-            HAZ,
-            res=0.05,
-            to_meters=False,
-            disagg_met=u_lp.DisaggMethod.DIV,
-            disagg_val=None,
-            agg_met=u_lp.AggMethod.SUM,
-        )
-        aai_agg3 = 4708604.47775332
-        eai_exp3 = np.array(
-            [
-                1.73069928e-04,
-                8.80741357e-04,
-                1.77657635e-01,
-                1.06413744e-02,
-                1.15405492e-02,
-                3.40097761e-02,
-                8.91658032e-03,
-                4.19735141e-02,
-                1.27160538e-02,
-                2.43849980e-01,
-                2.32808488e-02,
-                5.47043065e-03,
-                5.44984095e-03,
-                5.80779958e-03,
-                1.06361040e-01,
-                4.67335812e-02,
-                9.93703142e-02,
-                8.48207692e-03,
-                2.95633263e-02,
-                1.30223646e-01,
-                3.84600393e-01,
-                2.05709279e-02,
-                1.39919480e-01,
-                1.61239410e-02,
-                4.46991386e-02,
-                1.30045513e-02,
-                1.30045513e-02,
-                6.91177788e-04,
-                3.22122197e04,
-                2.14840968e04,
-                2.89492139e04,
-                1.43759256e05,
-                5.17612411e04,
-                4.02632630e05,
-                3.52142916e05,
-                7.84964258e05,
-                5.80728653e05,
-                1.81079871e06,
-                3.89456421e05,
-                1.02345938e05,
-                5.68448588e02,
-                4.91876274e02,
-                3.81288655e02,
-                3.47850159e02,
-                3.52183678e02,
-                8.86108346e02,
-                8.82756302e02,
-                9.48633609e02,
-                9.67746928e02,
-                5.18003590e02,
-                4.96400801e02,
-                5.25991584e02,
-            ]
-        )
-        check_impact(self, imp3, HAZ, exp_mix, aai_agg3, eai_exp3)
+        impf_set_double = ImpactFuncSet([IMPF, impfdouble])
+
+        degrees = {"res": 0.05, "to_meters": False, "disagg_met": u_lp.DisaggMethod.DIV}
+        meters = {"res": 5000, "to_meters": True, "disagg_met": u_lp.DisaggMethod.FIX}
+
+        # The order of the geometry types must not matter
+        for gdfs in (
+            [GDF_LINE, GDF_POLY, GDF_POINT],
+            [GDF_POLY, GDF_LINE, GDF_POINT],
+            [GDF_POINT, GDF_LINE, GDF_POLY],
+        ):
+            exp_mix = Exposures(pd.concat(gdfs).reset_index(drop=True))
+            for impf_set, kwargs, aai_agg in (
+                (IMPF_SET, degrees, 2354303.3196003754),
+                (IMPF_SET, meters, 321653479.4607434),
+                (impf_set_double, degrees, 4708604.47775332),
+            ):
+                with self.subTest(aai_agg=aai_agg, first=gdfs[0].geom_type.iloc[0]):
+                    imp = u_lp.calc_geom_impact(exp_mix, impf_set, HAZ, **kwargs)
+                    eai_exp = np.concatenate(
+                        [
+                            u_lp.calc_geom_impact(
+                                Exposures(gdf), impf_set, HAZ, **kwargs
+                            ).eai_exp
+                            for gdf in gdfs
+                        ]
+                    )
+                    check_impact(self, imp, HAZ, exp_mix, aai_agg, eai_exp)
+                    # impacts, geometries and exposure rows are aligned
+                    np.testing.assert_array_equal(imp.geom_exp.index, exp_mix.gdf.index)
 
     def test_impact_pnt_agg(self):
-        """Test impact agreggation method"""
-        gdf_mix = pd.concat([GDF_LINE, GDF_POLY, GDF_POINT]).reset_index(drop=True)
-        exp_mix = Exposures(gdf_mix)
-
-        exp_pnt = u_lp.exp_geom_to_pnt(
-            exp_mix,
-            res=1,
-            to_meters=False,
-            disagg_met=u_lp.DisaggMethod.DIV,
-            disagg_val=None,
+        """Test impact aggregation with geometries that are not sorted by index"""
+        gdf_pnt = gpd.GeoDataFrame(
+            {"geometry_orig": [Point(i, 0) for i in (2, 0, 0, 0, 1, 1)]},
+            geometry=[Point(i, 0) for i in range(6)],
+            index=pd.MultiIndex.from_tuples(
+                [("c", 0), ("a", 0), ("a", 1), ("a", 2), ("b", 0), ("b", 1)]
+            ),
         )
-        imp_pnt = ImpactCalc(exp_pnt, IMPF_SET, HAZ).impact(save_mat=True)
-        imp_agg = u_lp.impact_pnt_agg(imp_pnt, exp_pnt.gdf, u_lp.AggMethod.SUM)
-        aai_agg = 1282901.0114188215
-        eai_exp = np.array(
-            [
-                0.00000000e00,
-                1.73069928e-04,
-                3.71172778e-04,
-                5.09568579e-04,
-                8.43340681e-04,
-                3.47906751e-03,
-                3.00385618e-03,
-                5.62430455e-03,
-                9.07998787e-03,
-                1.30641275e-02,
-                6.18365411e-03,
-                4.74934473e-03,
-                8.34810476e-02,
-                5.07280880e-02,
-                1.02690634e-01,
-                1.27160538e-02,
-                8.60984331e-02,
-                1.62144669e-01,
-                2.32808488e-02,
-                2.90389979e-02,
-                4.06902083e-03,
-                2.33667906e-01,
-                5.29133033e-03,
-                2.72705887e-03,
-                8.48207692e-03,
-                2.95633263e-02,
-                4.01271600e-01,
-                1.33011693e-03,
-                9.94596852e-02,
-                7.72573773e-02,
-                5.48322256e-03,
-                1.61239410e-02,
-                4.14706673e-03,
-                8.32840521e-02,
-                2.87509619e-01,
-                4.88901364e-02,
-                1.71930351e-02,
-                2.49435540e-02,
-                2.96121155e-05,
-                1.03654148e-02,
-                8.36178802e03,
-                7.30704698e03,
-                1.20628926e04,
-                3.54061498e04,
-                1.23524320e04,
-                7.78074661e04,
-                1.28292995e05,
-                2.31231953e05,
-                1.31911226e05,
-                5.37897306e05,
-                8.37016948e04,
-                1.65661030e04,
-            ]
+        imp_pnt = Impact(
+            event_id=np.array([1]),
+            event_name=["event"],
+            date=np.array([1]),
+            frequency=np.array([1.0]),
+            at_event=np.array([123.0]),
+            eai_exp=np.array([100.0, 1.0, 1.0, 1.0, 10.0, 10.0]),
+            coord_exp=np.array([[0, i] for i in range(6)]),
+            imp_mat=sparse.csr_matrix([[100.0, 1.0, 1.0, 1.0, 10.0, 10.0]]),
         )
-        check_impact(self, imp_agg, HAZ, exp_mix, aai_agg, eai_exp)
+        imp_agg = u_lp.impact_pnt_agg(imp_pnt, gdf_pnt, u_lp.AggMethod.SUM)
+        np.testing.assert_array_equal(imp_agg.eai_exp, [100.0, 3.0, 20.0])
+        np.testing.assert_array_equal(imp_agg.geom_exp.index, ["c", "a", "b"])
+        np.testing.assert_array_equal(imp_agg.coord_exp[:, 1], [2, 0, 1])
 
     def test_calc_grid_impact_polys(self):
         """Test impact on grid for polygons"""
         import climada.util.coordinates as u_coord
 
         res = 0.1
-        (_, _, xmax, ymax) = EXP_POLY.gdf.geometry.bounds.max()
-        (xmin, ymin, _, _) = EXP_POLY.gdf.geometry.bounds.min()
+        _, _, xmax, ymax = EXP_POLY.gdf.geometry.bounds.max()
+        xmin, ymin, _, _ = EXP_POLY.gdf.geometry.bounds.min()
         bounds = (xmin, ymin, xmax, ymax)
         height, width, trafo = u_coord.pts_to_raster_meta(bounds, (res, res))
         x_grid, y_grid = u_coord.raster_to_meshgrid(trafo, width, height)
@@ -912,9 +683,9 @@ class TestGeomImpactCalcs(unittest.TestCase):
                 132329.78961234,
                 375082.82348148,
                 514527.07490518,
-                460185.19291995,
-                265875.77587879,
-                280644.81378238,
+                830244.85581507,
+                152897.71003533,
+                23563.21673072,
             ]
         )
         check_impact(self, imp_g, HAZ, EXP_POLY, aai_agg, eai_exp)
